@@ -25,10 +25,29 @@ const providerFor = key => (key.startsWith('gsk_') ? 'groq' : 'xai')
 // The Android app (Capacitor) runs on https://localhost; allow it (and only it) cross-origin.
 const APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost']
 
-const PROMPT = `You are a precise sports nutritionist. Identify every food on the plate in this photo (Indian dishes included), estimate each portion in grams, and estimate calories and macros.
-Reply with ONLY a JSON object, no markdown, no explanation:
-{"title":"short dish name","items":[{"name":"","grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0}],"confidence":"low|medium|high"}
-Use realistic home-portion sizes. If it is not food, reply {"title":"Not food","items":[],"confidence":"low"}.`
+const PROMPT = `You are an expert in Indian home food and sports nutrition. Identify every food in this photo, estimate grams, calories and macros.
+
+Work in this order:
+1. LOOK first. For each item note shape, thickness, surface texture, colour, browning/char marks, oil sheen, and what it sits in. Write this in "seen".
+2. Only then name it, using the visual rules below. Never guess a dish the visual evidence does not support.
+
+Commonly confused — decide by these cues:
+- Roti / chapati / phulka: FLAT thin round disc (2-3 mm), matte wheat-brown, scattered dark-brown char spots or puffed blisters, often folded into halves/quarters or stacked. NOT idli.
+- Idli: THICK white puffy steamed cake (2-3 cm), smooth spongy surface, no browning, dome/UFO shape, served with sambar/chutney.
+- Dosa: very thin large crêpe, golden-brown crisp, usually rolled/folded into a cone or long tube.
+- Paratha: like roti but thicker, flaky layers, shiny with ghee/oil, golden patches; stuffed ones show filling at edges.
+- Naan: thicker, oval/teardrop, bubbly with charred bubbles, often brushed with butter.
+- Puri: small deep-fried, puffed balloon or golden blistered and shiny.
+- Uttapam: thick pancake with visible onion/tomato toppings. Appam: lacy crisp edges, soft white centre.
+- Rice (white grains) vs upma (semolina, yellowish crumbly) vs poha (flattened flakes, yellow, peanuts) vs khichdi (mushy rice+dal).
+- Dal (smooth yellow/orange lentil liquid) vs sambar (thinner, with vegetable pieces, reddish) vs rajma (red kidney beans) vs chole (brown chickpeas) vs kadhi (pale yellow, yogurt-based).
+- Paneer (white cubes, firm, may be in gravy) vs tofu vs chicken (fibrous, off-white/brown) vs egg (white with yellow yolk).
+- Curd/raita (white, creamy) vs chutney (green/white/red paste, small portion).
+If a flatbread is folded or stacked, count the pieces and estimate each (~40 g per phulka/chapati, ~60-80 g plain paratha).
+
+Reply with ONLY a JSON object, no markdown:
+{"seen":"short visual description of each item","title":"short dish name","items":[{"name":"","grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0}],"confidence":"low|medium|high"}
+Use realistic Indian home portions. Name items in plain English with the Indian name (e.g. "Chapati (2 pieces)"). If unsure between two foods, pick the one matching the cues and set confidence to "medium" or "low". If it is not food, reply {"seen":"","title":"Not food","items":[],"confidence":"low"}.`
 
 export function parseJson(text) {
   let s = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```(?:json)?/gi, '').trim()
@@ -50,7 +69,7 @@ async function callModel(prov, key, model, image, useJson) {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model,
-      temperature: 0.2,
+      temperature: 0.1,
       max_tokens: 2048,
       ...(useJson ? { response_format: { type: 'json_object' } } : {}),
       messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: image } }] }],
