@@ -23,7 +23,7 @@ export function AiKeyCard() {
   const [, force] = useState(0)
   const gemSaved = !!getGeminiKey(), keySaved = !!getXaiKey()
   const save = () => {
-    if (gem.trim() && !gem.trim().startsWith('AIza')) return setMsg('That doesn’t look like a Gemini key — they start with “AIza”.')
+    if (gem.trim() && gem.trim().length < 20) return setMsg('That key looks too short — copy the whole key from Google AI Studio.')
     setGeminiKey(gem); setXaiKey(key); setXaiModel(model); force(n => n + 1)
     setMsg(gem.trim() ? `Saved. Meal photos use Gemini${key.trim() ? ', with ' + (key.startsWith('gsk_') ? 'Groq' : 'xAI') + ' as backup' : ''}.` : key.trim() ? 'Saved on this phone.' : 'Keys removed.')
   }
@@ -39,7 +39,7 @@ export function AiKeyCard() {
             <div className="text-[11px] text-ink-2">Best at Indian food · newest Flash model picked automatically</div>
           </div>
         </div>
-        <KeyInput value={gem} onChange={setGem} placeholder="AIza… (Google AI Studio key)" />
+        <KeyInput value={gem} onChange={setGem} placeholder="Paste your Google AI Studio key" />
         {!gemSaved && (
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="mt-2.5 h-10 rounded-full flex items-center justify-center gap-1.5 text-[12.5px] font-extrabold text-[#1B1430]"
             style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}>✦ Get a free Gemini key <ExternalLink size={13} /></a>

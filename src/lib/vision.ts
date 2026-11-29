@@ -23,7 +23,7 @@ export const setXaiModel = (m: string) => { try { m ? localStorage.setItem(MODEL
 export interface MealAnalysis { title: string; items: FoodItem[]; confidence?: string; model?: string; provider?: string }
 
 /** gsk_… = Groq (Llama 4 vision), xai-… = xAI Grok. */
-export const providerName = (k = getGeminiKey() || getXaiKey()) => (k.startsWith('AIza') ? 'Gemini' : k.startsWith('gsk_') ? 'Groq' : k ? 'xAI Grok' : '')
+export const providerName = (k?: string): string => (k === undefined ? (getGeminiKey() ? 'Gemini' : providerName(getXaiKey())) : k.startsWith('gsk_') ? 'Groq' : /^(AIza|AQ\.)/.test(k) ? 'Gemini' : k ? 'xAI Grok' : '')
 
 /** Downscale for upload + on-device storage (keeps a POCO C55 fast and IndexedDB small). */
 export async function compressImage(file: File, max = 1024, q = 0.72): Promise<string> {
@@ -45,7 +45,10 @@ export async function analyzeMeal(image: string, fixes: Record<string, string> =
   if (!key) throw new Error('Add your free Gemini key (or a Groq key) in Settings to analyse photos.')
   const r = await fetch(RELAY, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-ai-key': key, ...(gem && other ? { 'x-ai-key-backup': other } : {}) },
+    headers: {
+      'Content-Type': 'application/json', 'x-ai-key': key, 'x-ai-provider': gem ? 'gemini' : other.startsWith('gsk_') ? 'groq' : 'xai',
+      ...(gem && other ? { 'x-ai-key-backup': other, 'x-ai-backup-provider': other.startsWith('gsk_') ? 'groq' : 'xai' } : {}),
+    },
     body: JSON.stringify({ image, model: gem ? undefined : getXaiModel() || undefined, catalog: FOOD_CATALOG }),
   })
   const body = await r.json().catch(() => ({}))

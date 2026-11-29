@@ -20,7 +20,17 @@ const PROVIDERS = {
     jsonMode: false,
   },
 }
-const providerFor = key => (key.startsWith('AIza') ? 'gemini' : key.startsWith('gsk_') ? 'groq' : 'xai')
+// The app says which box a key came from (x-ai-provider); prefixes are only a fallback — Google issues AIza… and newer AQ.… keys.
+const providerFor = (key, hint) => (['gemini', 'groq', 'xai'].includes(hint) ? hint : /^(AIza|AQ\.)/.test(key) ? 'gemini' : key.startsWith('gsk_') ? 'groq' : 'xai')
+// Google API keys go in x-goog-api-key; if a newer-format key is refused there, retry it as a Bearer token.
+async function googleFetch(url, key, init = {}) {
+  const r = await fetch(url, { ...init, headers: { ...(init.headers || {}), 'x-goog-api-key': key } })
+  if (r.status !== 401 && r.status !== 403 && r.status !== 400) return r
+  const peek = await r.clone().json().catch(() => ({}))
+  if (r.status === 400 && !/api key|API_KEY|credential|auth/i.test(peek?.error?.message || '')) return r
+  const r2 = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${key}` } })
+  return r2.ok || r2.status === 429 ? r2 : r
+}
 
 // The Android app (Capacitor) runs on https://localhost; allow it (and only it) cross-origin.
 const APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost']
@@ -83,9 +93,9 @@ async function callOpenAI(prov, key, model, image, prompt, useJson) {
 
 async function callGemini(key, model, image, prompt) {
   const m = /^data:(image\/[\w.+-]+);base64,(.+)$/s.exec(image)
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  const r = await googleFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, key, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: m ? m[1] : 'image/jpeg', data: m ? m[2] : image } }] }],
       generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 4096 },
@@ -101,7 +111,7 @@ let geminiLatest = null
 async function geminiModels(key) {
   if (geminiLatest) return geminiLatest
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } })
+    const r = await googleFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', key)
     const j = await r.json()
     const ver = id => Number((/gemini-(\d+(?:\.\d+)?)/.exec(id) || [])[1] || 0)
     const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''))
@@ -122,8 +132,8 @@ async function discoverOpenAI(prov, key, tried) {
 }
 
 /** Try one provider; returns {ok, parsed, model} or {ok:false, status, error}. */
-async function runProvider(key, image, prompt, preferredModel) {
-  const prov = PROVIDERS[providerFor(key)]
+async function runProvider(key, image, prompt, preferredModel, hint) {
+  const prov = PROVIDERS[providerFor(key, hint)]
   const tried = new Set()
   let queue = prov.kind === 'gemini' ? await geminiModels(key) : (preferredModel ? [preferredModel, ...prov.models.filter(m => m !== preferredModel)] : [...prov.models])
   let discovered = prov.kind === 'gemini', lastErr = 'Unknown error', lastStatus = 502
@@ -153,7 +163,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin)
     res.setHeader('Vary', 'Origin')
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-ai-key, x-ai-key-backup, x-xai-key')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-ai-key, x-ai-key-backup, x-ai-provider, x-ai-backup-provider, x-xai-key')
     res.setHeader('Access-Control-Max-Age', '86400')
   }
   if (req.method === 'OPTIONS') return res.status(204).end()
@@ -167,10 +177,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Send one compressed image (data URL, under ~3 MB).' })
   const prompt = PROMPT(typeof catalog === 'string' ? catalog.slice(0, 12000) : '')
 
-  let out = await runProvider(key, image, prompt, providerFor(key) === 'gemini' ? undefined : model)
+  const hint = String(req.headers['x-ai-provider'] || ''), bhint = String(req.headers['x-ai-backup-provider'] || '')
+  let out = await runProvider(key.trim(), image, prompt, providerFor(key, hint) === 'gemini' ? undefined : model, hint)
   // Primary failed (quota, outage, bad model) → try the backup key once.
   if (!out.ok && typeof backup === 'string' && backup.length >= 20 && backup !== key) {
-    const b = await runProvider(backup, image, prompt)
+    const b = await runProvider(backup.trim(), image, prompt, undefined, bhint)
     if (b.ok) out = { ...b, fallback: true }
   }
   if (!out.ok) return res.status(out.status).json({ error: out.error })
