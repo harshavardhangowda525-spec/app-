@@ -5,6 +5,8 @@ import { CompletionOverlay } from './components/Tasks'
 import { spring } from './components/ui'
 import { useDay, useNow, useReducedMotion } from './lib/hooks'
 import { planNotices, syncNotifications } from './lib/notify'
+import { usePushSync } from './lib/push'
+import { applyDeepLink } from './store/deeplink'
 import { buildDay, templateFor } from './lib/schedule'
 import { dateKey, fmtClock } from './lib/time'
 import { useNav, type Page, type Tab } from './store/nav'
@@ -54,8 +56,16 @@ export default function App() {
   const reduced = useReducedMotion()
   const activeFocus = useStore(s => s.activeFocus)
   const immersive = tab === 'focus' && !!activeFocus && !page
-  useNotificationSync()
+  const pushOn = usePushSync()
+  useNotificationSync(pushOn)
   useEffect(() => { if (hydrated) startCloudSync() }, [hydrated])
+  useEffect(() => {
+    if (!hydrated) return
+    applyDeepLink(location.href, setTab)
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === 'kairo-open') applyDeepLink(e.data.url, setTab) }
+    navigator.serviceWorker?.addEventListener('message', onMsg)
+    return () => navigator.serviceWorker?.removeEventListener('message', onMsg)
+  }, [hydrated, setTab])
   useEffect(() => {
     noteActivity()
     const h = () => noteActivity()
@@ -143,7 +153,7 @@ function FocusPill() {
 }
 
 /** Re-plan OS/web notifications whenever schedule, reminders or settings change. */
-function useNotificationSync() {
+function useNotificationSync(pushOn: boolean) {
   const templates = useStore(s => s.templates)
   const overrides = useStore(s => s.overrides)
   const extras = useStore(s => s.extras)
@@ -159,6 +169,7 @@ function useNotificationSync() {
   }, [templates, overrides, extras, completions, reminders, settings.weekendDays])
   useEffect(() => {
     if (!hydrated) return
-    syncNotifications(notices, settings.notifications).catch(() => {})
-  }, [notices, settings.notifications, hydrated])
+    // When phone push is on, the server delivers reminders — skip the in-tab timers to avoid duplicates.
+    syncNotifications(notices, settings.notifications && !pushOn).catch(() => {})
+  }, [notices, settings.notifications, hydrated, pushOn])
 }

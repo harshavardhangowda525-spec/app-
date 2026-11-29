@@ -298,3 +298,28 @@ export interface Targets2 {
   outreachCalls: number; outreachDms: number; waterGlasses: number
   savingsGoal?: number; monthlyBudget?: number; niosExamDate?: string
 }
+
+// ---------- Daily flow ----------
+/** A due-dated piece of work Kairo splits into chunks inside Assignments / Client blocks. */
+export interface DeadlineChunk { date: string; min: number; done: boolean }
+export interface Deadline {
+  id: ID
+  title: string
+  due: string // YYYY-MM-DD
+  effortMin: number
+  target: 'assignments' | 'client'
+  chunks: DeadlineChunk[]
+  done: boolean
+  createdAt: number
+}
+export interface NotifyPrefs {
+  blockStart: boolean
+  late: boolean
+  fuel: boolean
+  followUps: boolean
+  water: boolean
+  goodNight: boolean
+  quietFrom: string // HH:MM
+  quietTo: string
+}
+export interface ShutdownEntry { date: string; line: string; at: number }

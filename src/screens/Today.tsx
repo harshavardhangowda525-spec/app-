@@ -14,6 +14,10 @@ import { dailySummary } from '../lib/analytics'
 import { InstallBanner } from '../components/InstallBanner'
 import { GoodNightCard, MorningCheckIn } from '../components/SleepWeb'
 import { FollowUpsToday, OutreachTarget } from '../components/BusinessPlus'
+import { DeadlinesCard, EnergySwapCard, LateBanner, MorningBriefing, ReplanSheet, ShutdownCard } from '../components/DayFlow'
+import { VoiceButton } from '../components/VoiceCapture'
+import { useDeepLink } from '../store/deeplink'
+import { useEffect } from 'react'
 
 export default function Today() {
   const now = useNow(15000)
@@ -30,6 +34,13 @@ export default function Today() {
   const [adding, setAdding] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [editPr, setEditPr] = useState(false)
+  const [replan, setReplan] = useState(false)
+  const dl = useDeepLink()
+  useEffect(() => {
+    if (dl.replan) { setReplan(true); dl.clear('replan') }
+    if (dl.focus) { const i = items.find(x => x.key === dl.focus); dl.clear('focus'); if (i) startFocus(i) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dl.replan, dl.focus])
 
   const isToday = date === today
   const focus = isToday ? focusInstance(items) : undefined
@@ -75,7 +86,7 @@ export default function Today() {
           </div>
           <h1 className="text-[24px] font-bold tracking-tight">{isToday ? `${greeting(now)}${name ? `, ${name}` : ''}` : date < today ? 'Looking back' : 'Planning ahead'}</h1>
         </div>
-        {!isToday && <Pill onClick={() => setDate(today)} className="h-8 text-xs">Today</Pill>}
+        {!isToday ? <Pill onClick={() => setDate(today)} className="h-8 text-xs">Today</Pill> : <VoiceButton />}
       </div>
 
       {/* Progress */}
@@ -98,11 +109,16 @@ export default function Today() {
         </div>
       </div>
 
+      {isToday && <LateBanner items={items} now={now} />}
+      {isToday && <MorningBriefing />}
       {isToday && <MorningCheckIn />}
+      {isToday && <ShutdownCard items={items} />}
       {isToday && <GoodNightCard />}
       {isToday && <InstallBanner />}
 
       <Priorities date={date} editing={editPr} setEditing={setEditPr} />
+      {isToday && <EnergySwapCard items={items} now={now} />}
+      {isToday && <DeadlinesCard />}
       {isToday && <OutreachTarget />}
       {isToday && <FollowUpsToday />}
 
@@ -164,7 +180,7 @@ export default function Today() {
           {[
             { icon: <Timer size={20} className="text-peach" />, l: 'Focus', f: () => focus ? startFocus(focus) : useNav.getState().setTab('focus') },
             { icon: <Plus size={20} className="text-lavender" />, l: 'Add slot', f: () => setAdding(true) },
-            { icon: <CalendarClock size={20} className="text-success" />, l: 'Reschedule', f: () => focus && setSheetItem(focus) },
+            { icon: <CalendarClock size={20} className="text-success" />, l: 'Re-plan', f: () => setReplan(true) },
             { icon: <CalendarDays size={20} className="text-warning" />, l: 'Timetable', f: () => open('timetable') },
           ].map(a => (
             <motion.button key={a.l} whileTap={{ scale: 0.93 }} onClick={a.f} className="glass rounded-[18px] py-3 flex flex-col items-center gap-1.5">
@@ -175,6 +191,7 @@ export default function Today() {
       </Section>
 
       <TaskSheet item={sheetItem} dayItems={items} onClose={() => setSheetItem(null)} onComplete={doComplete} onFocus={startFocus} />
+      {isToday && <ReplanSheet open={replan} items={items} onClose={() => setReplan(false)} onApplied={() => setReplan(false)} />}
       <AddTaskSheet open={adding} onClose={() => setAdding(false)} date={date} dayItems={items} />
 
     </div>

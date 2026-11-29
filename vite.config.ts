@@ -11,6 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'favicon-48.png'],
       workbox: {
+        importScripts: ['push-sw.js'],
         // Exercise photos (public-domain free-exercise-db, bundled in /ex): cache after first view so they work offline at the gym.
         runtimeCaching: [{
           urlPattern: ({ url }) => url.pathname.startsWith('/ex/'),

@@ -17,6 +17,7 @@ import { LandingFx, LiquidOrb, MacroRing, ScanCounter } from '../components/Food
 import { useReducedMotion } from 'framer-motion'
 import { analyzeMeal, compressImage, getXaiKey, providerName } from '../lib/vision'
 import { useStore } from '../store/useStore'
+import { useDeepLink } from '../store/deeplink'
 
 const APPETITE = [['😶', 'None'], ['🙂', 'Light'], ['😋', 'Hungry'], ['🤤', 'Very'], ['🔥', 'Starving']] as const
 const RESTED = [['😫', 'Drained'], ['😕', 'Tired'], ['🙂', 'OK'], ['😌', 'Rested'], ['⚡', 'Energised']] as const
@@ -40,6 +41,8 @@ export default function Health() {
   const [sleepOpen, setSleepOpen] = useState(false)
   const [mealOpen, setMealOpen] = useState<MealEntry | 'new' | { title: string; items: FoodItem[] } | null>(null)
   const [gapOpen, setGapOpen] = useState(false)
+  const dlGap = useDeepLink(s => s.gap)
+  useEffect(() => { if (dlGap) { setGapOpen(true); useDeepLink.getState().clear('gap') } }, [dlGap])
   const [landing, setLanding] = useState<MealEntry | null>(null)
   const fuelRef = useRef<HTMLDivElement>(null!)
   const gap = dayGap(tot, t)

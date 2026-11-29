@@ -1,3 +1,4 @@
+import { BestTimeBadge } from './DayFlow'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Timer, AlertCircle, ArrowRightLeft } from 'lucide-react'
 import { useState } from 'react'
@@ -23,7 +24,7 @@ export function TaskRow({ item, onClick }: { item: ActivityInstance; onClick?: (
     >
       <div className="grid place-items-center size-9 rounded-xl bg-white/8 shrink-0"><CatIcon c={item.category} /></div>
       <div className="flex-1 min-w-0">
-        <div className={`text-sm font-semibold truncate ${done ? 'line-through text-ink-2' : skipped || moved ? 'text-ink-2' : ''}`}>{item.title}</div>
+        <div className={`text-sm font-semibold truncate ${done ? 'line-through text-ink-2' : skipped || moved ? 'text-ink-2' : ''}`}>{item.title}{!done && <BestTimeBadge item={item} />}</div>
         <div className={`text-xs font-medium truncate ${overdue ? 'text-warning' : 'text-ink-3'}`}>
           {overdue ? `Missed · ${meta}` : skipped ? `Skipped · ${meta}` : moved ? `Moved to ${item.completion?.movedTo}` : meta}
           {item.rescheduled && !overdue && <span className="text-lavender"> · moved</span>}
@@ -73,7 +74,7 @@ export function ActiveCard({ item, now, onDone, onSkip, onFocus, onMore, onStart
             className="h-8 px-3.5 rounded-full text-xs font-bold bg-white/22 border border-white/35 shrink-0">Skip</motion.button>
         </div>
         <button onClick={onMore} className="block text-left w-full">
-          <h2 className="text-[26px] leading-[30px] font-extrabold tracking-[-0.03em]">{item.title}</h2>
+          <h2 className="text-[26px] leading-[30px] font-extrabold tracking-[-0.03em]">{item.title}<BestTimeBadge item={item} /></h2>
           {desc && <p className="mt-1.5 text-sm font-medium text-white/80">{desc}</p>}
         </button>
         {item.checklist && item.checklist.length > 0 && (

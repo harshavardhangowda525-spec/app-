@@ -1,3 +1,4 @@
+import RemindersCard from '../components/RemindersCard'
 import { Bell, Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Card, Field, Pill, ScreenHeader, Section, Segmented } from '../components/ui'
@@ -49,7 +50,10 @@ export default function Settings() {
           </Field>
         </Card>
       </Section>
-      <Section title="Notifications">
+      <Section title="Reminders">
+        <RemindersCard />
+      </Section>
+      <Section title="In-app notifications (while Kairo is open)">
         <Card className="space-y-3">
           <div className="flex items-center gap-3">
             <Bell size={18} className="text-lavender" />

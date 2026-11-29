@@ -5,10 +5,10 @@ import type {
   ActiveFocus, ActivityCompletion, AppetiteLog, EnergyLog, Expense, HealthProfile, MealEntry, QuarterGoal, SleepRecord, Targets2, WeightEntry, Workout, ActivityInstance, Book, BusinessLead, ClientProject, ContentItem,
   DailyJournalEntry, DayOverride, ExtraActivity, FocusSession, ManifestationEntry, PracticeAnswer,
   ReadingSession, Reminder, ResearchItem, SalesDay, ScheduleBlock, ScheduleTemplate, StudySession,
-  StudySubject, TradeJournalEntry, UserSettings,
+  StudySubject, TradeJournalEntry, UserSettings, Deadline, NotifyPrefs, ShutdownEntry,
 } from '../lib/types'
 import { LEAN_STARTUP, WEEKDAY_BLOCKS, WEEKEND_BLOCKS, defaultBooks, defaultReminders, defaultSettings, defaultSubjects, defaultTemplates } from '../data/defaults'
-import { dateKey, uid } from '../lib/time'
+import { addDays as addDaysKey, dateKey, uid } from '../lib/time'
 import { afterAction, firstDue, nextOccurrence } from '../lib/recurrence'
 
 const idbStorage: StateStorage = {
@@ -54,6 +54,10 @@ export interface Data {
   blockStarts: Record<string, number> // instanceKey → actual start time
   targets2: Targets2
   coachNotes: Record<string, string> // weekKey → AI coach text
+  deadlines: Deadline[]
+  notifyPrefs: NotifyPrefs
+  shutdowns: Record<string, ShutdownEntry>
+  swapDismissed: Record<string, boolean> // date → energy swap dismissed
 }
 
 type ListKey = {
@@ -105,6 +109,13 @@ interface Actions {
   bumpSales: (date: string, field: keyof Omit<SalesDay, 'date'>, delta: number) => void
   // journal
   saveJournal: (date: string, answers: string[]) => void
+  // daily flow
+  updateNotifyPrefs: (p: Partial<NotifyPrefs>) => void
+  saveShutdown: (e: ShutdownEntry) => void
+  dismissSwap: (date: string) => void
+  /** Apply a re-plan atomically; returns a snapshot that undoReplan() restores. */
+  applyReplan: (date: string, changes: { item: ActivityInstance; start: string; end?: string }[], toTomorrow: ActivityInstance[]) => void
+  undoReplan: () => boolean
   // backup
   exportJSON: () => string
   importJSON: (json: string) => { ok: boolean; error?: string }
@@ -113,6 +124,9 @@ interface Actions {
 export type Store = Data & Actions
 
 const today = dateKey()
+// Last re-plan, for one-tap undo (session only).
+let replanSnapshot: { date: string; overrides: DayOverride[]; extras: ExtraActivity[]; movedKeys: string[] } | null = null
+export const hasReplanUndo = () => !!replanSnapshot
 
 export function initialData(): Data {
   return {
@@ -153,8 +167,14 @@ export function initialData(): Data {
     blockStarts: {},
     targets2: { outreachCalls: 30, outreachDms: 20, waterGlasses: 12 },
     coachNotes: {},
+    deadlines: [],
+    notifyPrefs: defaultNotifyPrefs(),
+    shutdowns: {},
+    swapDismissed: {},
   }
 }
+
+export const defaultNotifyPrefs = (): NotifyPrefs => ({ blockStart: true, late: true, fuel: true, followUps: true, water: true, goodNight: false, quietFrom: '22:30', quietTo: '05:00' })
 
 const DATA_KEYS = Object.keys(initialData()) as (keyof Data)[]
 
@@ -305,6 +325,27 @@ export const useStore = create<Store>()(
         return { sales: { ...s.sales, [date]: { ...d, [field]: Math.max(0, d[field] + delta) } } }
       }),
       saveJournal: (date, answers) => set(s => ({ journal: { ...s.journal, [date]: { date, answers, updatedAt: Date.now() } } })),
+      updateNotifyPrefs: (p) => set(s => ({ notifyPrefs: { ...s.notifyPrefs, ...p } })),
+      saveShutdown: (e) => set(s => ({ shutdowns: { ...s.shutdowns, [e.date]: e } })),
+      dismissSwap: (date) => set(s => ({ swapDismissed: { ...s.swapDismissed, [date]: true } })),
+      applyReplan: (date, changes, toTomorrow) => {
+        const s0 = get()
+        replanSnapshot = { date, overrides: s0.overrides, extras: s0.extras, movedKeys: toTomorrow.map(i => i.key) }
+        for (const c of changes) get().reschedule(c.item, c.start, c.end)
+        const tomorrow = addDaysKey(date, 1)
+        for (const i of toTomorrow) get().moveToDate(i, tomorrow)
+      },
+      undoReplan: () => {
+        const snap = replanSnapshot
+        if (!snap) return false
+        set(s => {
+          const completions = { ...s.completions }
+          for (const k of snap.movedKeys) delete completions[k]
+          return { overrides: snap.overrides, extras: snap.extras, completions }
+        })
+        replanSnapshot = null
+        return true
+      },
 
       exportJSON: () => {
         const s = get()
