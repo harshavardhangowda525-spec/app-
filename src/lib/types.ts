@@ -253,7 +253,19 @@ export interface HealthProfile {
   excludeFoods?: string[]
 }
 export type DietType = 'veg' | 'egg' | 'nonveg'
-export interface FoodItem { name: string; grams?: number; kcal: number; protein: number; carbs: number; fat: number; /** Bulk Boost food id when added as an add-on */ boost?: string }
+export interface FoodAlt { food: string; name: string; p?: number }
+export interface FoodItem {
+  name: string; grams?: number; kcal: number; protein: number; carbs: number; fat: number
+  /** Bulk Boost food id when added as an add-on */ boost?: string
+  /** Kairo nutrition-table id; when set, nutrition = table × count × size */ food?: string
+  count?: number
+  size?: 'S' | 'M' | 'L'
+  /** where the numbers came from */ src?: 'table' | 'ai'
+  /** what the AI originally called it (for remembering fixes) */ aiName?: string
+  /** AI confidence for the main guess + similar-looking alternatives */ p?: number
+  alts?: FoodAlt[]
+}
+export interface UsualMeal { id: ID; title: string; emoji: string; items: FoodItem[]; uses: number; lastAt: number; createdAt: number }
 export interface MealEntry {
   id: ID
   date: string

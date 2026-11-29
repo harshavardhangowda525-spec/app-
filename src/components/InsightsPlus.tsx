@@ -147,7 +147,7 @@ function Coach({ m, prev }: { m: WeekMetrics; prev: WeekMetrics }) {
         <Pill className="h-7 text-[11px]" disabled={busy || !getXaiKey()} onClick={ask}>{busy ? 'Thinking…' : note ? 'Refresh' : 'Get 3 suggestions'}</Pill>
       </div>
       {note ? <div className="text-xs text-ink leading-relaxed whitespace-pre-line">{note}</div>
-        : <div className="text-[11px] text-ink-3">{getXaiKey() ? `${providerName()} reads only this week’s summary numbers (no journal text, no photos) and suggests 3 specific changes.` : 'Add your Groq key in Settings to use the coach.'}</div>}
+        : <div className="text-[11px] text-ink-3">{getXaiKey() ? `${providerName(getXaiKey())} reads only this week’s summary numbers (no journal text, no photos) and suggests 3 specific changes.` : 'Add your Groq key in Settings to use the coach.'}</div>}
       {err && <div className="text-[11px] text-danger">{err}</div>}
     </div>
   )

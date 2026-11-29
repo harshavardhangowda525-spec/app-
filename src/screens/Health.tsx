@@ -15,7 +15,9 @@ import { dayGap } from '../lib/boost'
 import { Zap } from 'lucide-react'
 import { LandingFx, LiquidOrb, MacroRing, ScanCounter } from '../components/FoodMotion'
 import { useReducedMotion } from 'framer-motion'
-import { analyzeMeal, compressImage, getXaiKey, providerName } from '../lib/vision'
+import { analyzeMeal, compressImage, hasVisionKey, providerName } from '../lib/vision'
+import { AddFoodSheet, FixSheet, ItemCard, SaveUsualButton, UsualCarousel } from '../components/FoodItems'
+import { tableItem } from '../lib/foodcalc'
 import { useStore } from '../store/useStore'
 import { useDeepLink } from '../store/deeplink'
 
@@ -329,7 +331,13 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
   const b = bulkScore(tot, t)
   const boostedN = items.filter(i => i.boost).length
   const baseScore = bulkScore(sum(items.filter(i => !i.boost)), t).score
-  const hasKey = !!getXaiKey()
+  const hasKey = hasVisionKey()
+  const fixes = useStore(s => s.foodFixes)
+  const rememberFix = useStore(s => s.rememberFix)
+  const [fixIdx, setFixIdx] = useState<number | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [usualId, setUsualId] = useState<string | null>(null)
+  const [aiNames, setAiNames] = useState<string[]>([])
 
   const cam = useLiveCamera(phase === 'pick' && !initial)
   const [flash, setFlash] = useState(false)
@@ -344,23 +352,23 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
   }
   const processImage = async (img: string) => {
     setPhoto(img)
-    if (!hasKey) { setItems([{ name: 'Food', kcal: 0, protein: 0, carbs: 0, fat: 0 }]); setTitle(''); setPhase('result'); return }
+    if (!hasKey) { setItems([]); setTitle(''); setPhase('result'); setAdding(true); return }
     setPhase('scanning')
     try {
-      const r = await analyzeMeal(img)
+      const r = await analyzeMeal(img, fixes)
       if (!r.items.length) throw new Error(r.title === 'Not food' ? "That doesn't look like food — try another photo." : 'No food detected.')
-      setTitle(r.title); setItems(r.items); setConf(r.confidence); navigator.vibrate?.([20, 40, 20])
+      setTitle(r.title); setItems(r.items); setAiNames(r.items.map(i => i.name)); setConf(r.confidence); navigator.vibrate?.([20, 40, 20])
       if (reduce) setPhase('result')
       else { setPhase('reveal'); setTimeout(() => setPhase(p => (p === 'reveal' ? 'result' : p)), 1500 + Math.min(4, r.items.length) * 250) }
     } catch (e) { setErr((e as Error).message); setPhase('error') }
   }
-  const upd = (i: number, k: keyof FoodItem, v: string) => setItems(xs => xs.map((x, j) => (j === i ? { ...x, [k]: k === 'name' ? v : Math.max(0, Number(v) || 0) } : x)))
   const log = () => {
     const m: MealEntry = {
       id: initial?.id ?? uid(), date: initial?.date ?? dateKey(), at: initial?.at ?? Date.now(), title: title.trim() || 'Meal',
       photo, items, ...tot, source: initial?.source ?? (hasKey && conf ? 'ai' : 'manual'), appetiteAfter: after,
     }
     save('meals', m); navigator.vibrate?.(30)
+    if (usualId) { const u = useStore.getState().usualMeals.find(x => x.id === usualId); if (u) save('usualMeals', { ...u, uses: u.uses + 1, lastAt: Date.now() }) }
     if (initial) onClose(); else onLogged(m)
   }
 
@@ -433,7 +441,8 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
         </div>
         {phase === 'pick' && (
           <div className="absolute bottom-[max(28px,env(safe-area-inset-bottom))] inset-x-0 flex flex-col items-center gap-4">
-          <div className="text-[13px] font-semibold text-white/85 drop-shadow">{cam.state === 'live' ? 'Fit the whole plate inside the frame' : hasKey ? '' : 'Add a Groq key in Settings for auto-analysis'}</div>
+          <div className="w-full"><UsualCarousel onPick={m => { setItems(m.items.map(x => ({ ...x }))); setTitle(m.title); setUsualId(m.id); setConf(undefined); setPhase('result'); navigator.vibrate?.(15) }} /></div>
+          <div className="text-[13px] font-semibold text-white/85 drop-shadow">{cam.state === 'live' ? 'Fit the whole plate inside the frame' : hasKey ? '' : 'Add a free Gemini key in Settings for auto-analysis'}</div>
           <div className="flex items-center justify-center gap-8">
             <button onClick={() => galRef.current?.click()} aria-label="Choose from gallery" className="size-12 rounded-full bg-black/50 border border-white/15 grid place-items-center"><ImagePlus size={20} /></button>
             <div className="relative">
@@ -443,7 +452,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
               {cam.state === 'live' ? <span className="size-[62px] rounded-full border-2 border-[#2A1420]/15" /> : <Camera size={28} color="#2A1420" />}
             </motion.button>
             </div>
-            <button onClick={() => { setItems([{ name: '', kcal: 0, protein: 0, carbs: 0, fat: 0 }]); setPhase('result') }} aria-label="Enter manually" className="size-12 rounded-full bg-black/50 border border-white/15 grid place-items-center text-[10px] font-bold">Type</button>
+            <button onClick={() => { setItems([]); setPhase('result'); setAdding(true) }} aria-label="Enter manually" className="size-12 rounded-full bg-black/50 border border-white/15 grid place-items-center text-[10px] font-bold">Type</button>
           </div>
           </div>
         )}
@@ -500,7 +509,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20" />
             <div className="flex items-end justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <div className="label !text-ink-3">{boostedN && !initial ? 'Boosted meal' : conf ? `Detected · ${conf} confidence` : initial ? fmtTime(initial.at) : 'Meal'}</div>
+                <div className="label !text-ink-3">{boostedN && !initial ? 'Boosted meal' : conf ? `${providerName()} · ${conf} confidence` : initial ? fmtTime(initial.at) : 'Meal'}</div>
                 <input className="bg-transparent text-xl font-extrabold tracking-tight w-full outline-none" placeholder="Meal name" value={title} onChange={e => setTitle(e.target.value)} />
               </div>
               <BoostedKcal items={items} conf={conf} />
@@ -519,23 +528,15 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
               </motion.div>
             )}
             <BoostCard items={items} setItems={setItems} t={t} />
-            <div className="space-y-1.5">
-              <div className="label">Items {conf ? '· tap to correct' : ''}</div>
-              {items.map((it, i) => (
-                <div key={i} className="glass rounded-xl p-2 space-y-1.5">
-                  <div className="flex gap-1.5 items-center">
-                    <input className="field !py-1.5 !text-[13px] flex-1" placeholder="Food (e.g. Paneer, 120 g)" value={it.name} onChange={e => upd(i, 'name', e.target.value)} />
-                    <button onClick={() => setItems(xs => xs.filter((_, j) => j !== i))} aria-label="Remove"><Trash2 size={14} className="text-ink-3" /></button>
-                  </div>
-                  <div className="grid grid-cols-4 gap-1">
-                    {(['kcal', 'protein', 'carbs', 'fat'] as const).map(k => (
-                      <label key={k} className="text-[9px] text-ink-3 font-bold uppercase">{k === 'kcal' ? 'kcal' : `${k} g`}
-                        <input type="number" inputMode="decimal" className="field !py-1 !px-2 !text-[12px] mt-0.5" value={it[k] || ''} onChange={e => upd(i, k, e.target.value)} /></label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <button onClick={() => setItems(xs => [...xs, { name: '', kcal: 0, protein: 0, carbs: 0, fat: 0 }])} className="text-xs font-bold text-lavender flex items-center gap-1"><Plus size={13} /> Add item</button>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between"><div className="label">Items {items.some(i => i.src === 'table') ? '· numbers from Kairo’s table' : ''}</div><span className="text-[10px] text-ink-3 font-semibold">tap a food to fix</span></div>
+              <AnimatePresence initial={false}>
+                {items.map((it, i) => (
+                  <ItemCard key={`${i}-${it.food ?? it.name}`} it={it} idx={i} onFix={() => setFixIdx(i)}
+                    onChange={n => setItems(xs => xs.map((x, j) => (j === i ? n : x)))} onRemove={() => setItems(xs => xs.filter((_, j) => j !== i))} />
+                ))}
+              </AnimatePresence>
+              <button onClick={() => setAdding(true)} className="w-full h-10 rounded-[14px] border border-dashed border-lavender/40 text-[12px] font-bold text-lavender flex items-center justify-center gap-1"><Plus size={14} /> Add food</button>
             </div>
             <div>
               <div className="label mb-1.5">Appetite after eating</div>
@@ -546,11 +547,26 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
             <div className="flex gap-2 pt-1">
               {initial ? <Pill variant="danger" onClick={() => { if (confirmDelete('this meal')) { remove('meals', initial.id); onClose() } }}><Trash2 size={16} /></Pill>
                 : <Pill className="flex-1 h-12" onClick={() => setPhase('pick')}>Retake</Pill>}
+              <SaveUsualButton title={title} items={items.filter(i => !i.boost)} />
               <Pill variant="white" className="flex-1 h-12" disabled={!items.length || tot.kcal <= 0} onClick={log}>{initial ? 'Save' : boostedN ? 'Log boosted meal' : 'Log meal'}</Pill>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      <AnimatePresence>
+        {fixIdx != null && items[fixIdx] && (
+          <FixSheet it={items[fixIdx]} photo={photo} onClose={() => setFixIdx(null)}
+            onPick={id => {
+              const cur = items[fixIdx]
+              const n = tableItem(id, cur.count ?? 1, cur.size ?? 'M', { p: 1, alts: cur.alts, aiName: cur.aiName })
+              const aiName = cur.aiName ?? aiNames[fixIdx] ?? cur.name
+              if (conf && aiName && id !== cur.food) rememberFix(aiName, id)
+              setItems(xs => xs.map((x, j) => (j === fixIdx ? n : x))); setFixIdx(null); navigator.vibrate?.(15)
+            }}
+            onManual={n => { setItems(xs => xs.map((x, j) => (j === fixIdx ? n : x))); setFixIdx(null) }} />
+        )}
+      </AnimatePresence>
+      {adding && <AddFoodSheet onClose={() => setAdding(false)} onAdd={it => { setItems(xs => [...xs, it]); setAdding(false); if (!title) setTitle(it.name) }} />}
     </motion.div>,
     document.body,
   )

@@ -5,7 +5,7 @@ import type {
   ActiveFocus, ActivityCompletion, AppetiteLog, EnergyLog, Expense, HealthProfile, MealEntry, QuarterGoal, SleepRecord, Targets2, WeightEntry, Workout, ActivityInstance, Book, BusinessLead, ClientProject, ContentItem,
   DailyJournalEntry, DayOverride, ExtraActivity, FocusSession, ManifestationEntry, PracticeAnswer,
   ReadingSession, Reminder, ResearchItem, SalesDay, ScheduleBlock, ScheduleTemplate, StudySession,
-  StudySubject, TradeJournalEntry, UserSettings, Deadline, NotifyPrefs, ShutdownEntry,
+  StudySubject, TradeJournalEntry, UserSettings, Deadline, NotifyPrefs, ShutdownEntry, UsualMeal,
 } from '../lib/types'
 import { LEAN_STARTUP, WEEKDAY_BLOCKS, WEEKEND_BLOCKS, defaultBooks, defaultReminders, defaultSettings, defaultSubjects, defaultTemplates } from '../data/defaults'
 import { addDays as addDaysKey, dateKey, uid } from '../lib/time'
@@ -58,6 +58,8 @@ export interface Data {
   notifyPrefs: NotifyPrefs
   shutdowns: Record<string, ShutdownEntry>
   swapDismissed: Record<string, boolean> // date → energy swap dismissed
+  usualMeals: UsualMeal[]
+  foodFixes: Record<string, string> // normalised AI name → table food id the user picked
 }
 
 type ListKey = {
@@ -113,6 +115,7 @@ interface Actions {
   updateNotifyPrefs: (p: Partial<NotifyPrefs>) => void
   saveShutdown: (e: ShutdownEntry) => void
   dismissSwap: (date: string) => void
+  rememberFix: (aiName: string, foodId: string) => void
   /** Apply a re-plan atomically; returns a snapshot that undoReplan() restores. */
   applyReplan: (date: string, changes: { item: ActivityInstance; start: string; end?: string }[], toTomorrow: ActivityInstance[]) => void
   undoReplan: () => boolean
@@ -171,6 +174,8 @@ export function initialData(): Data {
     notifyPrefs: defaultNotifyPrefs(),
     shutdowns: {},
     swapDismissed: {},
+    usualMeals: [],
+    foodFixes: {},
   }
 }
 
@@ -328,6 +333,7 @@ export const useStore = create<Store>()(
       updateNotifyPrefs: (p) => set(s => ({ notifyPrefs: { ...s.notifyPrefs, ...p } })),
       saveShutdown: (e) => set(s => ({ shutdowns: { ...s.shutdowns, [e.date]: e } })),
       dismissSwap: (date) => set(s => ({ swapDismissed: { ...s.swapDismissed, [date]: true } })),
+      rememberFix: (aiName, foodId) => set(s => ({ foodFixes: { ...s.foodFixes, [aiName.trim().toLowerCase()]: foodId } })),
       applyReplan: (date, changes, toTomorrow) => {
         const s0 = get()
         replanSnapshot = { date, overrides: s0.overrides, extras: s0.extras, movedKeys: toTomorrow.map(i => i.key) }

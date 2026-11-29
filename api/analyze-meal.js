@@ -1,18 +1,18 @@
-// Kairo meal-photo relay → Groq or xAI Grok vision, chosen by the key prefix (gsk_ = Groq, xai- = xAI).
-// The user's key arrives in the `x-ai-key` header from their own device and is forwarded once.
+// Kairo meal-photo relay. Providers by key prefix: AIza… = Google Gemini (recommended), gsk_ = Groq, xai- = xAI Grok.
+// The user's key(s) arrive in `x-ai-key` (+ optional `x-ai-key-backup`) from their own device and are forwarded once.
 // Nothing is stored or logged: no key, no photo, no result.
 const PROVIDERS = {
+  gemini: { name: 'Gemini', kind: 'gemini', models: ['gemini-2.5-flash', 'gemini-2.0-flash'] },
   groq: {
-    name: 'Groq',
+    name: 'Groq', kind: 'openai',
     url: 'https://api.groq.com/openai/v1/chat/completions',
     modelsUrl: 'https://api.groq.com/openai/v1/models',
-    // Groq retires models often (Llama 4 Scout/Maverick are gone). Known-good first, then live discovery.
     models: ['qwen/qwen3.8-27b'],
     vision: /qwen3\.\d+-27b|vision|[-_/]vl\b|-vl-|muse|llava|llama-4|gemma-?3/i,
     jsonMode: true,
   },
   xai: {
-    name: 'xAI',
+    name: 'xAI', kind: 'openai',
     url: 'https://api.x.ai/v1/chat/completions',
     modelsUrl: 'https://api.x.ai/v1/models',
     models: ['grok-4', 'grok-2-vision-1212'],
@@ -20,17 +20,12 @@ const PROVIDERS = {
     jsonMode: false,
   },
 }
-const providerFor = key => (key.startsWith('gsk_') ? 'groq' : 'xai')
+const providerFor = key => (key.startsWith('AIza') ? 'gemini' : key.startsWith('gsk_') ? 'groq' : 'xai')
 
 // The Android app (Capacitor) runs on https://localhost; allow it (and only it) cross-origin.
 const APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost']
 
-const PROMPT = `You are an expert in Indian home food and sports nutrition. Identify every food in this photo, estimate grams, calories and macros.
-
-Work in this order:
-1. LOOK first. For each item note shape, thickness, surface texture, colour, browning/char marks, oil sheen, and what it sits in. Write this in "seen".
-2. Only then name it, using the visual rules below. Never guess a dish the visual evidence does not support.
-
+const CUES = `
 Commonly confused — decide by these cues:
 - Roti / chapati / phulka: FLAT thin round disc (2-3 mm), matte wheat-brown, scattered dark-brown char spots or puffed blisters, often folded into halves/quarters or stacked. NOT idli.
 - Idli: THICK white puffy steamed cake (2-3 cm), smooth spongy surface, no browning, dome/UFO shape, served with sambar/chutney.
@@ -43,16 +38,25 @@ Commonly confused — decide by these cues:
 - Dal (smooth yellow/orange lentil liquid) vs sambar (thinner, with vegetable pieces, reddish) vs rajma (red kidney beans) vs chole (brown chickpeas) vs kadhi (pale yellow, yogurt-based).
 - Paneer (white cubes, firm, may be in gravy) vs tofu vs chicken (fibrous, off-white/brown) vs egg (white with yellow yolk).
 - Curd/raita (white, creamy) vs chutney (green/white/red paste, small portion).
-If a flatbread is folded or stacked, count the pieces and estimate each (~40 g per phulka/chapati, ~60-80 g plain paratha).
+`
+
+const PROMPT = catalog => `You are an expert in Indian home food. Identify every food in this photo.
+
+Work in this order:
+1. LOOK first. For each item note shape, thickness, texture, colour, browning/char marks, oil sheen, what it sits in. Write this in "seen".
+2. Only then name it, using the visual rules below. Never guess a dish the visual evidence does not support.
+${CUES}
+Counting: count flatbreads, idlis, eggs and pieces exactly (look for stacked or folded pieces). For bowls/plates/glasses pick size S, M or L against a normal Indian home katori (~150 g), plate or glass.
+
+Kairo nutrition table (id=name (unit)): ${catalog || '(none)'}
 
 Reply with ONLY a JSON object, no markdown:
-{"seen":"short visual description of each item","title":"short dish name","items":[{"name":"","grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0}],"confidence":"low|medium|high"}
-Use realistic Indian home portions. Name items in plain English with the Indian name (e.g. "Chapati (2 pieces)"). If unsure between two foods, pick the one matching the cues and set confidence to "medium" or "low". If it is not food, reply {"seen":"","title":"Not food","items":[],"confidence":"low"}.`
+{"seen":"…","title":"short dish name","confidence":"low|medium|high","items":[{"food_id":"table id or null","name":"plain English (Indian name)","count":1,"size":"S|M|L","p":0.8,"alternatives":[{"food_id":"","name":"","p":0.1}],"grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0}]}
+Rules: use a table food_id whenever one matches; "count" is in that food's unit (pieces for breads, bowls for curries, cups for rice). "p" is your probability for the main guess; list up to 2 visually similar alternatives with table ids. Always also fill grams/kcal/protein/carbs/fat as your own estimate for the whole item (used when food_id is null). If it is not food, reply {"seen":"","title":"Not food","items":[],"confidence":"low"}.`
 
 export function parseJson(text) {
   let s = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```(?:json)?/gi, '').trim()
   try { return JSON.parse(s) } catch { /* fall through */ }
-  // last balanced-looking {...} that contains "items"
   const candidates = s.match(/\{[\s\S]*\}/g) || []
   for (const c of candidates.reverse()) { try { const o = JSON.parse(c); if (o && typeof o === 'object') return o } catch { /* next */ } }
   const first = s.indexOf('{'), last = s.lastIndexOf('}')
@@ -63,23 +67,52 @@ export function parseJson(text) {
 const isModelError = (status, msg) =>
   status === 404 || /model|decommission|deprecat|not found|does not exist|not supported|unsupported|vision|image/i.test(msg || '')
 
-async function callModel(prov, key, model, image, useJson) {
+async function callOpenAI(prov, key, model, image, prompt, useJson) {
   const r = await fetch(prov.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model,
-      temperature: 0.1,
-      max_tokens: 2048,
+      model, temperature: 0.1, max_tokens: 3000,
       ...(useJson ? { response_format: { type: 'json_object' } } : {}),
-      messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: image } }] }],
+      messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: image } }] }],
     }),
   })
   const body = await r.json().catch(() => ({}))
-  return { ok: r.ok, status: r.status, body, msg: body?.error?.message || (typeof body?.error === 'string' ? body.error : '') }
+  return { ok: r.ok, status: r.status, text: body?.choices?.[0]?.message?.content, msg: body?.error?.message || (typeof body?.error === 'string' ? body.error : '') }
 }
 
-async function discoverModels(prov, key, tried) {
+async function callGemini(key, model, image, prompt) {
+  const m = /^data:(image\/[\w.+-]+);base64,(.+)$/s.exec(image)
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: m ? m[1] : 'image/jpeg', data: m ? m[2] : image } }] }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 4096 },
+    }),
+  })
+  const body = await r.json().catch(() => ({}))
+  const text = (body?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('')
+  return { ok: r.ok && !!text, status: r.ok && !text ? 502 : r.status, text, msg: body?.error?.message || (r.ok && !text ? 'Empty reply (blocked or no candidates)' : '') }
+}
+
+let geminiLatest = null
+/** Newest Gemini "flash" vision model the key can use (e.g. gemini-3-flash before gemini-2.5-flash). */
+async function geminiModels(key) {
+  if (geminiLatest) return geminiLatest
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } })
+    const j = await r.json()
+    const ver = id => Number((/gemini-(\d+(?:\.\d+)?)/.exec(id) || [])[1] || 0)
+    const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''))
+      .filter(id => /^gemini-[\d.]+-flash(-\d{3})?$|^gemini-[\d.]+-flash-latest$|^gemini-flash-latest$/.test(id) && !/lite|image|tts|live|audio|exp|preview/i.test(id))
+      .sort((a, b) => ver(b) - ver(a))
+    geminiLatest = [...new Set([...ids.slice(0, 2), ...PROVIDERS.gemini.models])]
+  } catch { geminiLatest = PROVIDERS.gemini.models }
+  return geminiLatest
+}
+
+async function discoverOpenAI(prov, key, tried) {
   try {
     const r = await fetch(prov.modelsUrl, { headers: { Authorization: `Bearer ${key}` } })
     if (!r.ok) return []
@@ -88,50 +121,58 @@ async function discoverModels(prov, key, tried) {
   } catch { return [] }
 }
 
+/** Try one provider; returns {ok, parsed, model} or {ok:false, status, error}. */
+async function runProvider(key, image, prompt, preferredModel) {
+  const prov = PROVIDERS[providerFor(key)]
+  const tried = new Set()
+  let queue = prov.kind === 'gemini' ? await geminiModels(key) : (preferredModel ? [preferredModel, ...prov.models.filter(m => m !== preferredModel)] : [...prov.models])
+  let discovered = prov.kind === 'gemini', lastErr = 'Unknown error', lastStatus = 502
+  while (queue.length) {
+    const m = queue.shift()
+    if (tried.has(m)) continue
+    tried.add(m)
+    try {
+      let out = prov.kind === 'gemini' ? await callGemini(key, m, image, prompt) : await callOpenAI(prov, key, m, image, prompt, prov.jsonMode)
+      if (!out.ok && prov.jsonMode && /response_format|json/i.test(out.msg)) out = await callOpenAI(prov, key, m, image, prompt, false)
+      if (out.ok) return { ok: true, parsed: parseJson(out.text), model: m, provider: prov.name }
+      lastErr = out.msg || `${prov.name} error ${out.status}`; lastStatus = out.status
+      if (out.status === 400 && /api key|API_KEY/i.test(out.msg)) return { ok: false, status: 401, error: `${prov.name} rejected the API key. Check it in Kairo Settings.` }
+      if (out.status === 401 || out.status === 403) return { ok: false, status: 401, error: `${prov.name} rejected the API key. Check it in Kairo Settings.` }
+      if (out.status === 429) return { ok: false, status: 429, error: `${prov.name} rate limit / free quota reached.` }
+      if (out.status === 413) return { ok: false, status: 413, error: 'Photo too large for the AI — try again.' }
+      if (!isModelError(out.status, out.msg) && out.status < 500) break
+    } catch (e) { lastErr = e?.message || String(e) }
+    if (!queue.length && !discovered) { discovered = true; queue = await discoverOpenAI(prov, key, tried) }
+  }
+  return { ok: false, status: lastStatus >= 400 ? lastStatus : 502, error: `Could not analyse the photo (${prov.name}): ${lastErr}` }
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin
   if (origin && APP_ORIGINS.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin)
     res.setHeader('Vary', 'Origin')
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-ai-key, x-xai-key')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-ai-key, x-ai-key-backup, x-xai-key')
     res.setHeader('Access-Control-Max-Age', '86400')
   }
   if (req.method === 'OPTIONS') return res.status(204).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
 
   const key = req.headers['x-ai-key'] || req.headers['x-xai-key']
-  if (!key || typeof key !== 'string' || key.length < 20) return res.status(400).json({ error: 'Missing AI key — add your Groq or xAI key in Kairo Settings.' })
-  const prov = PROVIDERS[providerFor(key)]
-  const { image, model } = req.body || {}
+  const backup = req.headers['x-ai-key-backup']
+  if (!key || typeof key !== 'string' || key.length < 20) return res.status(400).json({ error: 'Missing AI key — add your Gemini (or Groq) key in Kairo Settings.' })
+  const { image, model, catalog } = req.body || {}
   if (typeof image !== 'string' || !image.startsWith('data:image/') || image.length > 4_000_000)
     return res.status(400).json({ error: 'Send one compressed image (data URL, under ~3 MB).' })
+  const prompt = PROMPT(typeof catalog === 'string' ? catalog.slice(0, 12000) : '')
 
-  const tried = new Set()
-  let queue = model ? [model, ...prov.models.filter(m => m !== model)] : [...prov.models]
-  let discovered = false, lastErr = 'Unknown error'
-
-  while (queue.length) {
-    const m = queue.shift()
-    if (tried.has(m)) continue
-    tried.add(m)
-    try {
-      let out = await callModel(prov, key, m, image, prov.jsonMode)
-      // some models reject JSON mode with images — retry once without it
-      if (!out.ok && prov.jsonMode && /response_format|json/i.test(out.msg)) out = await callModel(prov, key, m, image, false)
-      if (out.ok) {
-        const parsed = parseJson(out.body?.choices?.[0]?.message?.content)
-        return res.status(200).json({ ...parsed, model: m, provider: prov.name })
-      }
-      lastErr = out.msg || `${prov.name} error ${out.status}`
-      if (out.status === 401 || out.status === 403) return res.status(401).json({ error: `${prov.name} rejected the API key. Check it in Kairo Settings (or create a new key).` })
-      if (out.status === 429) return res.status(429).json({ error: `${prov.name} rate limit reached. Try again in a minute.` })
-      if (out.status === 413) return res.status(413).json({ error: 'Photo too large for the AI — try again (Kairo compresses it automatically).' })
-    } catch (e) {
-      lastErr = e?.message || String(e)
-    }
-    // the current model list ran out (e.g. retired models) → ask the provider which vision models exist now
-    if (!queue.length && !discovered) { discovered = true; queue = await discoverModels(prov, key, tried) }
+  let out = await runProvider(key, image, prompt, providerFor(key) === 'gemini' ? undefined : model)
+  // Primary failed (quota, outage, bad model) → try the backup key once.
+  if (!out.ok && typeof backup === 'string' && backup.length >= 20 && backup !== key) {
+    const b = await runProvider(backup, image, prompt)
+    if (b.ok) out = { ...b, fallback: true }
   }
-  return res.status(502).json({ error: `Could not analyse the photo (${prov.name}): ${lastErr}` })
+  if (!out.ok) return res.status(out.status).json({ error: out.error })
+  return res.status(200).json({ ...out.parsed, model: out.model, provider: out.provider, fallback: !!out.fallback })
 }

@@ -136,3 +136,11 @@ input[type="date"].field, input[type="time"].field { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .xf img + img, .glow-border::before, .kai-radar, .kai-orbit, .kai-beam, .kai-glitch, .kai-aurora, .kai-liq, .kai-sheet-sweep::before { animation: none !important; }
 }
+
+/* light sweep across a card */
+@keyframes kai-shine { 0% { transform: translateX(-120%) skewX(-20deg) } 60%, 100% { transform: translateX(260%) skewX(-20deg) } }
+.sh-sweep { position: relative; overflow: hidden; }
+.sh-sweep::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(90deg, transparent, #ffffff1f, transparent); animation: kai-shine 3.8s ease-in-out infinite; pointer-events: none; }
+@keyframes kai-float { 50% { transform: translateY(-4px) rotate(-3deg) } }
+.kai-float { animation: kai-float 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sh-sweep::after, .kai-float { animation: none !important; } }
