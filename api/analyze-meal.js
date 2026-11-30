@@ -109,7 +109,7 @@ async function callGemini(key, model, image, prompt) {
 let geminiLatest = null
 /** Newest Gemini "flash" vision model the key can use (e.g. gemini-3-flash before gemini-2.5-flash). */
 async function geminiModels(key) {
-  if (geminiLatest) return geminiLatest
+  if (geminiLatest?.length) return geminiLatest
   try {
     const r = await googleFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', key)
     const j = await r.json()
@@ -117,9 +117,11 @@ async function geminiModels(key) {
     const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''))
       .filter(id => /^gemini-[\d.]+-flash(-\d{3})?$|^gemini-[\d.]+-flash-latest$|^gemini-flash-latest$/.test(id) && !/lite|image|tts|live|audio|exp|preview/i.test(id))
       .sort((a, b) => ver(b) - ver(a))
-    geminiLatest = [...new Set([...ids.slice(0, 2), ...PROVIDERS.gemini.models])]
-  } catch { geminiLatest = PROVIDERS.gemini.models }
-  return geminiLatest
+    // only cache a successful listing; otherwise retry discovery next time
+    const list = [...new Set([...ids.slice(0, 2), ...PROVIDERS.gemini.models])]
+    if (ids.length) geminiLatest = list
+    return list
+  } catch { return [...PROVIDERS.gemini.models] }
 }
 
 async function discoverOpenAI(prov, key, tried) {
@@ -135,7 +137,8 @@ async function discoverOpenAI(prov, key, tried) {
 async function runProvider(key, image, prompt, preferredModel, hint) {
   const prov = PROVIDERS[providerFor(key, hint)]
   const tried = new Set()
-  let queue = prov.kind === 'gemini' ? await geminiModels(key) : (preferredModel ? [preferredModel, ...prov.models.filter(m => m !== preferredModel)] : [...prov.models])
+  // copy: the cached model list must never be consumed by shift()
+  let queue = prov.kind === 'gemini' ? [...(await geminiModels(key))] : (preferredModel ? [preferredModel, ...prov.models.filter(m => m !== preferredModel)] : [...prov.models])
   let discovered = prov.kind === 'gemini', lastErr = 'Unknown error', lastStatus = 502
   while (queue.length) {
     const m = queue.shift()
