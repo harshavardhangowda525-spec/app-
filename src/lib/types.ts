@@ -308,7 +308,7 @@ export interface QuarterGoal {
 }
 export interface Targets2 {
   outreachCalls: number; outreachDms: number; waterGlasses: number
-  savingsGoal?: number; monthlyBudget?: number; niosExamDate?: string
+  savingsGoal?: number; monthlyBudget?: number; niosExamDate?: string; goalWeight?: number
 }
 
 // ---------- Daily flow ----------

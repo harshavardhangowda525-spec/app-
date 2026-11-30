@@ -12,6 +12,7 @@ import { addDays, dateKey, diffDays, fmt12, fmtDur, prettyDate, toMin, uid, week
 import type { ActivityInstance, Deadline } from '../lib/types'
 import { hasReplanUndo, useStore } from '../store/useStore'
 import { useDeepLink } from '../store/deeplink'
+import { GemReveal } from './LifePlus'
 
 const nowM = (d = new Date()) => d.getHours() * 60 + d.getMinutes()
 const lsGet = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -161,8 +162,10 @@ export function ShutdownCard({ items }: { items: ActivityInstance[] }) {
   const today = dateKey()
   const done = useStore(s => !!s.shutdowns[today])
   const [open, setOpen] = useState(false)
+  const [gem, setGem] = useState(false)
   const dl = useDeepLink()
   useEffect(() => { if (dl.shutdown) { setOpen(true); dl.clear('shutdown') } }, [dl])
+  if (gem) return <GemReveal date={today} onClose={() => setGem(false)} />
   if (new Date().getHours() < 21 && !open) return null
   if (done && !open) return null
   return (
@@ -173,12 +176,12 @@ export function ShutdownCard({ items }: { items: ActivityInstance[] }) {
         <div className="flex-1"><div className="text-sm font-bold">Shut down the day</div><div className="text-[11px] text-ink-2">2 minutes · wrap up, plan tomorrow, good night</div></div>
         <ArrowRight size={16} className="text-lavender" />
       </motion.button>
-      {open && <ShutdownFlow items={items} onClose={() => setOpen(false)} />}
+      {open && <ShutdownFlow items={items} onClose={finished => { setOpen(false); if (finished) setGem(true) }} />}
     </>
   )
 }
 
-function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: () => void }) {
+function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: (finished?: boolean) => void }) {
   const today = dateKey(), tomorrow = addDays(today, 1)
   const data = useStore()
   const setPriorities = useStore(s => s.setPriorities)
@@ -207,7 +210,7 @@ function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: 
     for (const i of unfinished) if (push[i.key]) moveToDate(i, tomorrow)
     setPriorities(tomorrow, tom.map(x => x.trim()))
     saveShutdown({ date: today, line: line.trim(), at: Date.now() })
-    goodNight(); navigator.vibrate?.([20, 40, 20]); onClose()
+    goodNight(); navigator.vibrate?.([20, 40, 20]); onClose(true)
   }
   return createPortal(
     <motion.div className="fixed inset-0 z-[57] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -217,7 +220,7 @@ function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: 
         <div className="flex items-start justify-between">
           <div><div className="text-[10px] font-extrabold tracking-[.13em] text-ink-3 uppercase">Shutdown · step {step + 1} of 3</div>
             <div className="text-[22px] font-extrabold tracking-tight">{['How did today go?', 'Set up tomorrow', 'One line about today'][step]}</div></div>
-          <button onClick={onClose} aria-label="Close" className="size-9 rounded-full glass grid place-items-center"><X size={16} /></button>
+          <button onClick={() => onClose()} aria-label="Close" className="size-9 rounded-full glass grid place-items-center"><X size={16} /></button>
         </div>
         <div className="flex gap-1 justify-center mt-3">{[0, 1, 2].map(i => <motion.i key={i} className="h-1 rounded-full" animate={{ width: i === step ? 28 : 16, background: i <= step ? '#C9B8FF' : '#ffffff1a' }} />)}</div>
         <AnimatePresence mode="wait">

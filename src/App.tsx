@@ -30,6 +30,8 @@ const Reading = lazy(() => import('./pages/Reading'))
 const Trading = lazy(() => import('./pages/Trading'))
 const Habits = lazy(() => import('./pages/Habits'))
 const Settings = lazy(() => import('./pages/Settings'))
+const Future = lazy(() => import('./pages/Future'))
+const Vault = lazy(() => import('./components/LifePlus').then(m => ({ default: m.GemVaultPage })))
 const Manifest = lazy(() => import('./pages/Mind').then(m => ({ default: m.Manifestations })))
 const Journal = lazy(() => import('./pages/Mind').then(m => ({ default: m.Journal })))
 const ContentStudio = lazy(() => import('./pages/Content').then(m => ({ default: m.ContentStudio })))
@@ -46,7 +48,7 @@ const TABS: { t: Tab; l: string; I: typeof Timer }[] = [
 
 const PAGES: Record<Page, React.ComponentType> = {
   projects: Projects, workouts: Workouts, money: Money, goals: Goals, timetable: Timetable, study: Study, reading: Reading, trading: Trading, habits: Habits, settings: Settings,
-  manifest: Manifest, journal: Journal, content: ContentStudio, research: Research,
+  manifest: Manifest, journal: Journal, content: ContentStudio, research: Research, future: Future, vault: Vault,
 }
 const SCREENS: Record<Tab, React.ComponentType> = { today: Today, focus: Focus, health: Health, business: Business, projects: Projects, insights: Insights, more: More }
 

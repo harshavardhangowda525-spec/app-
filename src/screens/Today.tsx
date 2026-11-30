@@ -16,6 +16,7 @@ import { GoodNightCard, MorningCheckIn } from '../components/SleepWeb'
 import { FollowUpsToday, OutreachTarget } from '../components/BusinessPlus'
 import { DeadlinesCard, EnergySwapCard, LateBanner, MorningBriefing, ReplanSheet, ShutdownCard } from '../components/DayFlow'
 import { VoiceButton } from '../components/VoiceCapture'
+import { DayOrbCard, WeeklyStoryCard } from '../components/LifePlus'
 import { useDeepLink } from '../store/deeplink'
 import { useEffect } from 'react'
 
@@ -110,6 +111,8 @@ export default function Today() {
       </div>
 
       {isToday && <LateBanner items={items} now={now} />}
+      {isToday && <WeeklyStoryCard />}
+      {isToday && <DayOrbCard />}
       {isToday && <MorningBriefing />}
       {isToday && <MorningCheckIn />}
       {isToday && <ShutdownCard items={items} />}

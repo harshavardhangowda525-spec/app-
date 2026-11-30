@@ -83,6 +83,12 @@ export function buildNotices(data: Data, now = new Date()): Notice[] {
       if (+t > nowMs) out.push({ id: `g:${date}`, at: +t, title: '🌙 Time to wind down', body: 'Shut down the day in Kairo, then tap Good night.', url: '/?shutdown=1' })
     }
   }
+  // Sunday 7 PM: weekly story ready
+  for (const date of [today, addDays(today, 1)]) {
+    if (parseKey(date).getDay() !== 0) continue
+    const t7 = at(date, '19:00')
+    if (+t7 > nowMs) out.push({ id: `st:${date}`, at: +t7, title: '▶ Your week story is ready', body: 'Focus, gym, fuel, calls and your gems — 5 slides.', url: '/?story=1' })
+  }
   const t = targets(data.healthProfile)
   if (p.fuel && t) {
     const eat = sum(data.meals.filter(m => m.date === today))
