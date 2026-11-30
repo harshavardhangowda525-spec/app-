@@ -91,18 +91,27 @@ async function callOpenAI(prov, key, model, image, prompt, useJson) {
   return { ok: r.ok, status: r.status, text: body?.choices?.[0]?.message?.content, msg: body?.error?.message || (typeof body?.error === 'string' ? body.error : '') }
 }
 
-async function callGemini(key, model, image, prompt) {
+// Gemini 2.5+/3 "think" by default: slow (20-40 s) and the thinking eats the output budget, cutting the JSON short.
+// Food recognition doesn't need it — turn it off (2.5: budget 0) or down (3.x: level low).
+const thinkingFor = model => (/gemini-2\.5/.test(model) ? { thinkingBudget: 0 } : /gemini-[3-9]/.test(model) ? { thinkingLevel: 'low' } : null)
+
+async function callGemini(key, model, image, prompt, withThinkingCfg = true) {
   const m = /^data:(image\/[\w.+-]+);base64,(.+)$/s.exec(image)
+  const thinking = withThinkingCfg ? thinkingFor(model) : null
   const r = await googleFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, key, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(40000),
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: m ? m[1] : 'image/jpeg', data: m ? m[2] : image } }] }],
-      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 4096 },
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 8192, ...(thinking ? { thinkingConfig: thinking } : {}) },
     }),
   })
   const body = await r.json().catch(() => ({}))
-  const text = (body?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('')
+  // a model that doesn't accept this thinking setting → retry once without it
+  if (!r.ok && thinking && /thinking/i.test(body?.error?.message || '')) return callGemini(key, model, image, prompt, false)
+  const text = (body?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('')
+  console.log(JSON.stringify({ at: 'gemini', model, status: r.status, finish: body?.candidates?.[0]?.finishReason, chars: text.length, err: body?.error?.message?.slice(0, 160) }))
   return { ok: r.ok && !!text, status: r.ok && !text ? 502 : r.status, text, msg: body?.error?.message || (r.ok && !text ? 'Empty reply (blocked or no candidates)' : '') }
 }
 
@@ -147,18 +156,24 @@ async function runProvider(key, image, prompt, preferredModel, hint) {
     try {
       let out = prov.kind === 'gemini' ? await callGemini(key, m, image, prompt) : await callOpenAI(prov, key, m, image, prompt, prov.jsonMode)
       if (!out.ok && prov.jsonMode && /response_format|json/i.test(out.msg)) out = await callOpenAI(prov, key, m, image, prompt, false)
-      if (out.ok) return { ok: true, parsed: parseJson(out.text), model: m, provider: prov.name }
+      if (out.ok) {
+        try { return { ok: true, parsed: parseJson(out.text), model: m, provider: prov.name } }
+        catch (e) { lastErr = 'The AI reply was cut off'; console.log(JSON.stringify({ at: 'parse', model: m, chars: out.text?.length })); continue }
+      }
       lastErr = out.msg || `${prov.name} error ${out.status}`; lastStatus = out.status
       if (out.status === 400 && /api key|API_KEY/i.test(out.msg)) return { ok: false, status: 401, error: `${prov.name} rejected the API key. Check it in Kairo Settings.` }
       if (out.status === 401 || out.status === 403) return { ok: false, status: 401, error: `${prov.name} rejected the API key. Check it in Kairo Settings.` }
       if (out.status === 429) return { ok: false, status: 429, error: `${prov.name} rate limit / free quota reached.` }
       if (out.status === 413) return { ok: false, status: 413, error: 'Photo too large for the AI — try again.' }
       if (!isModelError(out.status, out.msg) && out.status < 500) break
-    } catch (e) { lastErr = e?.message || String(e) }
+    } catch (e) { lastErr = e?.name === 'TimeoutError' ? `${prov.name} took too long` : e?.message || String(e); console.log(JSON.stringify({ at: 'call', model: m, err: lastErr })) }
     if (!queue.length && !discovered) { discovered = true; queue = await discoverOpenAI(prov, key, tried) }
   }
   return { ok: false, status: lastStatus >= 400 ? lastStatus : 502, error: `Could not analyse the photo (${prov.name}): ${lastErr}` }
 }
+
+// allow slower AI replies (Vercel default can be shorter)
+export const maxDuration = 60
 
 export default async function handler(req, res) {
   const origin = req.headers.origin
@@ -187,6 +202,7 @@ export default async function handler(req, res) {
     const b = await runProvider(backup.trim(), image, prompt, undefined, bhint)
     if (b.ok) out = { ...b, fallback: true }
   }
+  console.log(JSON.stringify({ at: 'done', ok: out.ok, provider: out.provider, model: out.model, fallback: !!out.fallback, items: out.parsed?.items?.length, err: out.error }))
   if (!out.ok) return res.status(out.status).json({ error: out.error })
   return res.status(200).json({ ...out.parsed, model: out.model, provider: out.provider, fallback: !!out.fallback })
 }

@@ -43,14 +43,15 @@ export async function analyzeMeal(image: string, fixes: Record<string, string> =
   const gem = getGeminiKey(), other = getXaiKey()
   const key = gem || other
   if (!key) throw new Error('Add your free Gemini key (or a Groq key) in Settings to analyse photos.')
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 55000)
   const r = await fetch(RELAY, {
-    method: 'POST',
+    method: 'POST', signal: ctrl.signal,
     headers: {
       'Content-Type': 'application/json', 'x-ai-key': key, 'x-ai-provider': gem ? 'gemini' : other.startsWith('gsk_') ? 'groq' : 'xai',
       ...(gem && other ? { 'x-ai-key-backup': other, 'x-ai-backup-provider': other.startsWith('gsk_') ? 'groq' : 'xai' } : {}),
     },
     body: JSON.stringify({ image, model: gem ? undefined : getXaiModel() || undefined, catalog: FOOD_CATALOG }),
-  })
+  }).catch(e => { throw new Error((e as Error).name === 'AbortError' ? 'The AI took too long — check your connection and try again.' : 'Network error — check your connection.') }).finally(() => clearTimeout(timer))
   const body = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(body?.error || `Analysis failed (${r.status})`)
   const items: FoodItem[] = (Array.isArray(body.items) ? body.items : []).map((i: Record<string, unknown>) => fromAi(i, fixes))
