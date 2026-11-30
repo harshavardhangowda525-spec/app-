@@ -2,7 +2,8 @@
 // The user's key(s) arrive in `x-ai-key` (+ optional `x-ai-key-backup`) from their own device and are forwarded once.
 // Nothing is stored or logged: no key, no photo, no result.
 const PROVIDERS = {
-  gemini: { name: 'Gemini', kind: 'gemini', models: ['gemini-2.5-flash', 'gemini-2.0-flash'] },
+  // fallbacks only — the live list from Google (newest flash first, then flash-lite) is used when available
+  gemini: { name: 'Gemini', kind: 'gemini', models: ['gemini-flash-latest', 'gemini-flash-lite-latest'] },
   groq: {
     name: 'Groq', kind: 'openai',
     url: 'https://api.groq.com/openai/v1/chat/completions',
@@ -95,13 +96,13 @@ async function callOpenAI(prov, key, model, image, prompt, useJson) {
 // Food recognition doesn't need it — turn it off (2.5: budget 0) or down (3.x: level low).
 const thinkingFor = model => (/gemini-2\.5/.test(model) ? { thinkingBudget: 0 } : /gemini-[3-9]/.test(model) ? { thinkingLevel: 'low' } : null)
 
-async function callGemini(key, model, image, prompt, withThinkingCfg = true) {
+async function callGemini(key, model, image, prompt, withThinkingCfg = true, timeoutMs = 22000) {
   const m = /^data:(image\/[\w.+-]+);base64,(.+)$/s.exec(image)
   const thinking = withThinkingCfg ? thinkingFor(model) : null
   const r = await googleFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, key, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(40000),
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: m ? m[1] : 'image/jpeg', data: m ? m[2] : image } }] }],
       generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 8192, ...(thinking ? { thinkingConfig: thinking } : {}) },
@@ -109,7 +110,7 @@ async function callGemini(key, model, image, prompt, withThinkingCfg = true) {
   })
   const body = await r.json().catch(() => ({}))
   // a model that doesn't accept this thinking setting → retry once without it
-  if (!r.ok && thinking && /thinking/i.test(body?.error?.message || '')) return callGemini(key, model, image, prompt, false)
+  if (!r.ok && thinking && /thinking/i.test(body?.error?.message || '')) return callGemini(key, model, image, prompt, false, timeoutMs)
   const text = (body?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('')
   console.log(JSON.stringify({ at: 'gemini', model, status: r.status, finish: body?.candidates?.[0]?.finishReason, chars: text.length, err: body?.error?.message?.slice(0, 160) }))
   return { ok: r.ok && !!text, status: r.ok && !text ? 502 : r.status, text, msg: body?.error?.message || (r.ok && !text ? 'Empty reply (blocked or no candidates)' : '') }
@@ -123,11 +124,14 @@ async function geminiModels(key) {
     const r = await googleFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', key)
     const j = await r.json()
     const ver = id => Number((/gemini-(\d+(?:\.\d+)?)/.exec(id) || [])[1] || 0)
-    const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''))
-      .filter(id => /^gemini-[\d.]+-flash(-\d{3})?$|^gemini-[\d.]+-flash-latest$|^gemini-flash-latest$/.test(id) && !/lite|image|tts|live|audio|exp|preview/i.test(id))
-      .sort((a, b) => ver(b) - ver(a))
+    const all = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''))
+      .filter(id => !/image|tts|live|audio|exp|preview|embedding|thinking/i.test(id))
+    const flash = all.filter(id => /^gemini-[\d.]+-flash(-\d{3})?$/.test(id)).sort((a, b) => ver(b) - ver(a))
+    const lite = all.filter(id => /^gemini-[\d.]+-flash-lite(-\d{3})?$/.test(id)).sort((a, b) => ver(b) - ver(a))
+    // newest two flash (busy spikes hit one model at a time), then the lighter flash-lite as a fast fallback
+    const ids = [...flash.slice(0, 2), ...lite.slice(0, 1)]
     // only cache a successful listing; otherwise retry discovery next time
-    const list = [...new Set([...ids.slice(0, 2), ...PROVIDERS.gemini.models])]
+    const list = [...new Set([...ids, ...PROVIDERS.gemini.models])]
     if (ids.length) geminiLatest = list
     return list
   } catch { return [...PROVIDERS.gemini.models] }
@@ -143,18 +147,21 @@ async function discoverOpenAI(prov, key, tried) {
 }
 
 /** Try one provider; returns {ok, parsed, model} or {ok:false, status, error}. */
-async function runProvider(key, image, prompt, preferredModel, hint) {
+async function runProvider(key, image, prompt, preferredModel, hint, budgetMs = 34000) {
+  const t0 = Date.now()
   const prov = PROVIDERS[providerFor(key, hint)]
   const tried = new Set()
   // copy: the cached model list must never be consumed by shift()
   let queue = prov.kind === 'gemini' ? [...(await geminiModels(key))] : (preferredModel ? [preferredModel, ...prov.models.filter(m => m !== preferredModel)] : [...prov.models])
   let discovered = prov.kind === 'gemini', lastErr = 'Unknown error', lastStatus = 502
   while (queue.length) {
+    const left = budgetMs - (Date.now() - t0)
+    if (left < 4000) { lastErr = lastErr === 'Unknown error' ? `${PROVIDERS[providerFor(key, hint)].name} is busy` : lastErr; break }
     const m = queue.shift()
     if (tried.has(m)) continue
     tried.add(m)
     try {
-      let out = prov.kind === 'gemini' ? await callGemini(key, m, image, prompt) : await callOpenAI(prov, key, m, image, prompt, prov.jsonMode)
+      let out = prov.kind === 'gemini' ? await callGemini(key, m, image, prompt, true, Math.min(15000, left - 1000)) : await callOpenAI(prov, key, m, image, prompt, prov.jsonMode)
       if (!out.ok && prov.jsonMode && /response_format|json/i.test(out.msg)) out = await callOpenAI(prov, key, m, image, prompt, false)
       if (out.ok) {
         try { return { ok: true, parsed: parseJson(out.text), model: m, provider: prov.name } }
@@ -199,7 +206,7 @@ export default async function handler(req, res) {
   let out = await runProvider(key.trim(), image, prompt, providerFor(key, hint) === 'gemini' ? undefined : model, hint)
   // Primary failed (quota, outage, bad model) → try the backup key once.
   if (!out.ok && typeof backup === 'string' && backup.length >= 20 && backup !== key) {
-    const b = await runProvider(backup.trim(), image, prompt, undefined, bhint)
+    const b = await runProvider(backup.trim(), image, prompt, undefined, bhint, 22000)
     if (b.ok) out = { ...b, fallback: true }
   }
   console.log(JSON.stringify({ at: 'done', ok: out.ok, provider: out.provider, model: out.model, fallback: !!out.fallback, items: out.parsed?.items?.length, err: out.error }))
