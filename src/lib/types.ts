@@ -295,8 +295,9 @@ export interface SleepRecord {
 
 // ---------- Productivity+ ----------
 export interface WeightEntry { id: ID; date: string; kg: number }
-export interface WorkoutSet { reps: number; kg: number }
-export interface WorkoutExercise { name: string; sets: WorkoutSet[]; /** exercise-library id */ exId?: string; muscle?: string }
+/** kg×reps for weights; reps only (kg = added weight) for bodyweight; sec for holds; sec (+km) for cardio */
+export interface WorkoutSet { reps: number; kg: number; sec?: number; km?: number }
+export interface WorkoutExercise { name: string; sets: WorkoutSet[]; /** exercise-library id */ exId?: string; muscle?: string; mode?: 'weight' | 'reps' | 'time' | 'cardio' }
 export interface Workout { id: ID; date: string; title?: string; exercises: WorkoutExercise[]; notes?: string; createdAt: number; muscles?: string[]; durationMin?: number }
 export interface EnergyLog { id: ID; at: number; date: string; level: 1 | 2 | 3; instanceKey?: string; category?: Category }
 export interface Expense { id: ID; date: string; amount: number; category: string; note?: string; createdAt: number }

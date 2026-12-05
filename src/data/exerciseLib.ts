@@ -3,7 +3,9 @@
  * public domain (Unlicense). Photos: start (0) and end (1) position, resized to 480 px WebP
  * and cached by the service worker after first view. Order within a muscle = most common first.
  */
-export type Muscle = 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'legs' | 'abs' | 'glutes' | 'forearms'
+export type Muscle = 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'legs' | 'abs' | 'glutes' | 'forearms' | 'cardio'
+/** How an exercise is logged: kg × reps, reps only (bodyweight), a timed hold, or cardio (time + optional km). */
+export type ExMode = 'weight' | 'reps' | 'time' | 'cardio'
 export interface LibExercise { id: string; name: string; muscle: Muscle; equipment: string }
 
 export const MUSCLES: { key: Muscle; label: string; cover: string }[] = [
@@ -16,6 +18,7 @@ export const MUSCLES: { key: Muscle; label: string; cover: string }[] = [
   { key: 'abs', label: 'Abs', cover: 'Crunches' },
   { key: 'glutes', label: 'Glutes', cover: 'Barbell_Hip_Thrust' },
   { key: 'forearms', label: 'Forearms', cover: 'Palms-Up_Barbell_Wrist_Curl_Over_A_Bench' },
+  { key: 'cardio', label: 'Cardio', cover: 'Running_Treadmill' },
 ]
 export const MUSCLE_LABEL = Object.fromEntries(MUSCLES.map(m => [m.key, m.label])) as Record<Muscle, string>
 
@@ -217,7 +220,6 @@ const RAW: [string, string, Muscle, string][] = [
   ['Cable_Crunch', "Cable Crunch", 'abs', "Cable"],
   ['Russian_Twist', "Russian Twist", 'abs', "Bodyweight"],
   ['Ab_Roller', "Ab Roller", 'abs', "Other"],
-  ['Bicycling', "Bicycling", 'abs', "Other"],
   ['Decline_Crunch', "Decline Crunch", 'abs', "Bodyweight"],
   ['Flat_Bench_Lying_Leg_Raise', "Flat Bench Lying Leg Raise", 'abs', "Bodyweight"],
   ['Mountain_Climbers', "Mountain Climbers", 'abs', "Other"],
@@ -278,9 +280,37 @@ const RAW: [string, string, Muscle, string][] = [
   ['Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl', "Seated Two-Arm Palms-Up Low-Pulley Wrist Curl", 'forearms', "Cable"],
   ['Standing_Olympic_Plate_Hand_Squeeze', "Standing Olympic Plate Hand Squeeze", 'forearms', "Other"],
   ['Wrist_Rotations_with_Straight_Bar', "Wrist Rotations with Straight Bar", 'forearms', "Barbell"],
+  ['Running_Treadmill', "Treadmill run", 'cardio', "Machine"],
+  ['Jogging_Treadmill', "Treadmill jog", 'cardio', "Machine"],
+  ['Walking_Treadmill', "Treadmill / brisk walk", 'cardio', "Machine"],
+  ['Trail_Running_Walking', "Outdoor run / walk", 'cardio', "Bodyweight"],
+  ['Bicycling_Stationary', "Stationary bike", 'cardio', "Machine"],
+  ['Bicycling', "Cycling (outdoor)", 'cardio', "Other"],
+  ['Elliptical_Trainer', "Elliptical", 'cardio', "Machine"],
+  ['Rope_Jumping', "Skipping / jump rope", 'cardio', "Other"],
+  ['Rowing_Stationary', "Rowing machine", 'cardio', "Machine"],
+  ['Stairmaster', "Stair climber", 'cardio', "Machine"],
 ]
 export const EXERCISES: LibExercise[] = RAW.map(([id, name, muscle, equipment]) => ({ id, name, muscle, equipment }))
 const byName = new Map(EXERCISES.map(e => [e.name.toLowerCase(), e]))
 export const exById = new Map(EXERCISES.map(e => [e.id, e]))
 /** Library entry for a logged exercise (by id, else by exact name). */
 export const libFor = (ex: { name: string; exId?: string }) => (ex.exId && exById.get(ex.exId)) || byName.get(ex.name.trim().toLowerCase())
+
+const TIME_RE = /plank|side bridge|wall sit|dead hang|hang\b|l-sit|hollow|hold|isometric|mountain climber|flutter kick|superman|bridge hold/i
+const NO_KM = new Set(['Rope_Jumping', 'Stairmaster', 'Elliptical_Trainer', 'Rowing_Stationary'])
+/** Default logging mode for an exercise (user can switch per exercise). */
+export function defaultMode(ex: { name: string; exId?: string; muscle?: string } | LibExercise): ExMode {
+  const lib = 'equipment' in ex ? ex : libFor(ex)
+  const name = ex.name
+  if ((lib?.muscle ?? ex.muscle) === 'cardio') return 'cardio'
+  if (TIME_RE.test(name)) return 'time'
+  if (lib?.equipment === 'Bodyweight') return 'reps'
+  // core work without a loaded implement (ab roller, hanging/parallel-bar raises…) is counted in reps
+  if (lib?.muscle === 'abs' && !/Barbell|Dumbbell|Cable|Machine|Kettlebell|EZ bar/.test(lib.equipment)) return 'reps'
+  // custom (not in the library) exercises: guess from the name; library exercises with equipment stay kg × reps
+  if (!lib && !/cable|machine|barbell|dumbbell|smith|weighted/i.test(name) && /push-?up|pull-?up|chin-?up|crunch|sit-?up|leg raise|dips|burpee|squat jump|bodyweight/i.test(name)) return 'reps'
+  return 'weight'
+}
+/** Cardio where distance makes sense (runs, walks, cycling). */
+export const cardioHasKm = (exId?: string) => !exId || !NO_KM.has(exId)
