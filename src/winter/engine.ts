@@ -167,6 +167,7 @@ export function createSnow(bg, fg, world) {
     track(e); en.held = true; en.on = null; en.ox = en.x - ptr.x; en.oy = en.y - ptr.y; en.el.classList.add('held'); const sx = ptr.x, sy = ptr.y, st = performance.now(); let far = 0;
     const mv = v => { if (v.pointerId !== e.pointerId) return; track(v); far = Math.max(far, Math.hypot(ptr.x - sx, ptr.y - sy)) };
     const up = v => { if (v.pointerId !== e.pointerId) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); en.held = false; en.el.classList.remove('held');
+      const dip = banks.find(b => b.over(en.x) && en.y > b.top(en.x) && en.y < b.y + 60); if (dip) en.y = dip.top(en.x) - 2; // let go just inside a card: stand on it, don't fall through
       const tap = far < 7 && performance.now() - st < 500; en.vx = tap ? 0 : clamp(en.vx, -1100, 1100); en.vy = tap ? 0 : clamp(en.vy, -1200, 900);
       if (en.kind === 'shovel' && en.load) { en.dump(en.vx * .8, Math.min(en.vy * .8, -40)); en.vx *= .1; en.vy = 0 }
       if (tap) { const b = below(en.x, en.y - 24); if (b) { en.on = b; en.fx = clamp((en.x - b.x) / b.w, .02, .98) } en.tap() } used(en.kind) };
@@ -180,13 +181,13 @@ export function createSnow(bg, fg, world) {
   let glide = 0;
   /* hand on snow: sideways pushes it, upwards pulls out a snowball */
   const press = (e, b) => {
-    if (e.button) return; e.preventDefault(); track(e); const t0 = performance.now(), cy0 = e.clientY; let ly = e.clientY, vs = 0, lt = t0; cancelAnimationFrame(glide); let lx = ptr.x, sx = ptr.x, sy = ptr.y, mode = '';
-    const mv = v => { if (v.pointerId !== e.pointerId) return; track(v); const dx = ptr.x - lx, up = sy - ptr.y, my = v.clientY - ly, nw = performance.now();
-      if (!mode && e.pointerType === 'touch' && Math.abs(v.clientY - cy0) > 13 && Math.abs(v.clientY - cy0) > Math.abs(ptr.x - sx) && (v.clientY > cy0 || nw - t0 < 110)) mode = 'scroll';
+    if (e.button) return; e.preventDefault(); track(e); const t0 = performance.now(), cy0 = e.clientY; let ly = e.clientY, vs = 0, sp = 0, moves = 0, lt = t0; cancelAnimationFrame(glide); let lx = ptr.x, sx = ptr.x, sy = ptr.y, mode = '';
+    const mv = v => { if (v.pointerId !== e.pointerId) return; track(v); const dx = ptr.x - lx, up = sy - ptr.y, my = v.clientY - ly, nw = performance.now(); if (mode !== 'scroll') { sp = .3 * sp + .7 * Math.abs(my) / Math.max(4, nw - lt); moves++ }
+      if (!mode && e.pointerType === 'touch' && Math.abs(v.clientY - cy0) > 13 && Math.abs(v.clientY - cy0) > Math.abs(ptr.x - sx) && (v.clientY > cy0 || sp > .5)) mode = 'scroll';
       if (mode === 'scroll') { scrollBy(0, -my); vs = .6 * vs + .4 * my / Math.max(1, nw - lt); ly = v.clientY; lt = nw; return }
       ly = v.clientY; lt = nw;
-      if (up > (mode ? 34 : 13) && up > Math.abs(ptr.x - sx) * 1.1) {
-        let vol = b.take(sx, 30, .85); if (vol < 160) vol += b.take(sx, 90, .8); if (vol > 90) { end(); const n = new Ent('ball', ptr.x, ptr.y + 8, { r: clamp(Math.sqrt(vol / 3.14) * 1.15, 9, 22) }); hold(v, n); puff(sx, b.y - 4, 40); return } b.add(sx, vol) }
+      if (moves > 1 && up > (mode ? 34 : 13) && up > Math.abs(ptr.x - sx) * 1.1) {
+        let vol = b.take(sx, 30, .85); if (vol < 160) vol += b.take(sx, 90, .8); if (vol < 160) vol += b.take(sx, 170, .6); if (vol > 90) { end(); const n = new Ent('ball', ptr.x, ptr.y + 8, { r: clamp(Math.sqrt(vol / 3.14) * 1.15, 9, 22) }); hold(v, n); puff(sx, b.y - 4, 40); return } b.add(sx, vol) }
       if (!mode && Math.abs(ptr.x - sx) > 6 && Math.abs(ptr.x - sx) > up) mode = 'push';
       if (mode && dx) { const dir = Math.sign(dx), n = Math.ceil(Math.abs(dx) / 5); for (let i = 1; i <= n; i++) { const x = lx + dx * i / n, v2 = b.take(x, 11, .72); if (v2 < .5) continue; const to = x + dir * 21; if (b.over(to, 0)) { b.add(to, v2 * .93, 9); if (Math.random() < .25) puff(to, b.top(to), v2 * .07 + 4, dir * 130, -110, 50) } else puff(b.x + (dir > 0 ? b.w + 6 : -6), b.y, v2, dir * 110, -30, 40) } }
       lx = ptr.x };
