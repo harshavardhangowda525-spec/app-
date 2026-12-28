@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kairo let it snow</title>
+<meta name="claude:search" content="An interactive Christmas design for a personal productivity dashboard called Kairo. Dark glass panels carry real banks of snow that you can push by hand, scoop with a shovel, roll into snowballs and stack into a snowman. Tick off blocks of the day to light bulbs on a string and dress the snowman. Includes schedule, calendar, timeline, focus timer, health, workouts, business, study and insights pages. Also known as a festive or winter app theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg id="lights" aria-hidden="true"></svg>
+<div class="app">
+  <aside>
+    <div class="brand">Kairo</div>
+    <h1>Merry Christmas,<br>make today<br><b>Productive</b></h1>
+    <nav class="menu" id="menu" aria-label="Pages"></nav>
+    <section class="panel coach" data-snow="17" data-home>
+      <h2>Quick add</h2>
+      <div class="chat" id="chat" role="log"></div>
+      <form id="add"><label class="vh" for="addText">New block, with a time</label><input id="addText" placeholder="Call the café 4pm" autocomplete="off" maxlength="60"><button aria-label="Add to today"></button></form>
+    </section>
+  </aside>
+  <main>
+    <header class="bar">
+      <div class="search" data-snow="9"><label class="vh" for="q">Search</label><input id="q" type="search" placeholder="Search blocks, leads, exercises" autocomplete="off"><div class="pop results" id="results" hidden></div></div>
+      <div class="icons">
+        <button class="ib" data-act="pop" data-pop="bells" aria-label="Reminders" aria-expanded="false"></button>
+        <button class="ib" data-act="pop" data-pop="weather" aria-label="Snow controls" aria-expanded="false"></button>
+        <div class="pop" id="bells" hidden></div>
+        <div class="pop" id="weather" hidden>
+          <h3>Snow</h3>
+          <label for="amt">Snowfall</label><input type="range" id="amt" min="0" max="3" step="0.1" value="1">
+          <button data-act="wind">Blow a gust</button><button data-act="refill">Heavy snowfall</button><button data-act="sweep">Clear everything</button><button data-act="reset">Start fresh</button>
+          <p>Push snow sideways. Pull it up for a snowball, and stack two for a snowman. Drag the shovel to scoop, let go to throw.</p>
+        </div>
+      </div>
+      <div class="me"><span>H</span><div><b>Harsha</b><small id="when"></small></div></div>
+    </header>
+    <div id="pages"></div>
+    <p class="note">Design preview with sample numbers. Your schedule is the real weekday plan.</p>
+  </main>
+</div>
+<nav class="dock" id="dock" aria-label="Main"></nav>
+<div class="ground" data-snow="26" aria-hidden="true"></div>
+<canvas id="drift" aria-hidden="true"></canvas>
+<div id="world"></div>
+<script src="snow.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
