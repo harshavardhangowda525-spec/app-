@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { apiUrl } from './apiBase'
 import { useStore, initialData, type Data } from '../store/useStore'
 
 /**
@@ -14,7 +15,7 @@ const writeSession = (s: Session | null) => { try { s ? localStorage.setItem(AUT
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = useCloud.getState().session?.token
-  const r = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) } })
+  const r = await fetch(apiUrl(path), { ...init, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) } })
   const body = await r.json().catch(() => ({}))
   if (r.status === 401 && token) { writeSession(null); useCloud.setState({ session: null, status: 'idle' }) }
   if (!r.ok) throw new Error(body?.error || `Request failed (${r.status})`)

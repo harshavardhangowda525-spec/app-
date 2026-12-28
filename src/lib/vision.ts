@@ -1,10 +1,10 @@
-import { Capacitor } from '@capacitor/core'
+import { apiUrl } from './apiBase'
 import type { FoodItem } from './types'
 import { FOOD_CATALOG } from '../data/foods'
 import { fromAi } from './foodcalc'
 
 /** In the Android app there is no Vercel server next to the page, so call the live relay. */
-const RELAY = Capacitor.isNativePlatform() ? 'https://kairo-chi-gilt.vercel.app/api/analyze-meal' : '/api/analyze-meal'
+const RELAY = apiUrl('/api/analyze-meal')
 
 const KEY = 'kairo-xai-key'
 const MODEL = 'kairo-xai-model'

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { apiUrl } from './apiBase'
 import { useCloud } from './cloud'
 import { sum, targets } from './health'
 import { followUpsDue } from './insightsPlus'
@@ -11,7 +12,7 @@ import { useStore, type Data } from '../store/useStore'
  * Phone push reminders. The app works out the next ~36 h of reminders and hands them to the server
  * (/api/push), which sends each one at its time via Web Push — so they arrive even when Kairo is closed.
  */
-export const VAPID_PUBLIC = 'BIOxcncktw3Y_P8Jc89I5mvjxzoaniCBvXbQat8SXBqtHGLprXrLUeXzLVPV4nYU2QOXECROCBswy6E05plcpnk'
+export const VAPID_PUBLIC = 'BNrxonOTJYHsyDkhPQvuCnRNF1XFD44itAsM187BmGiCoBg9kVi3zaN1AsW3cQlqqAeTzPDK0hHQg4akE1N3WcY'
 const WATER_AT = 'kairo-water-at'
 
 export interface Notice { id: string; at: number; title: string; body: string; url: string; tag?: string; actions?: { action: string; title: string }[] }
@@ -23,7 +24,7 @@ const b64ToU8 = (b64: string) => { const s = atob((b64 + '='.repeat((4 - (b64.le
 async function authed(body: unknown) {
   const token = useCloud.getState().session?.token
   if (!token) throw new Error('Sign in (Settings → Account & sync) so reminders can reach this phone when Kairo is closed.')
-  const r = await fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) })
+  const r = await fetch(apiUrl('/api/push'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) })
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j.error || `Push error ${r.status}`)
   return j

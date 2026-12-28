@@ -54,4 +54,7 @@ export function verifyToken(req) {
   } catch { return null }
 }
 
-export const fail = (res, e) => res.status(e?.status || 500).json({ error: e?.status ? e.message : 'Server error — please try again.' })
+export function fail(res, e) {
+  if (!e?.status) console.error('[kairo api]', e?.message || e)
+  return res.status(e?.status || 500).json({ error: e?.status ? e.message : 'Server error — please try again.' })
+}

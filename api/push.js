@@ -6,14 +6,13 @@ import webpush from 'web-push'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { db, fail, verifyToken } from './_lib.js'
 
-const PUBLIC = process.env.VAPID_PUBLIC_KEY
-const PRIVATE = process.env.VAPID_PRIVATE_KEY
 const sign = (uid, id) => createHmac('sha256', process.env.KAIRO_JWT_SECRET || '').update(`push:${uid}:${id}`).digest('base64url')
 const okSig = (uid, id, sig) => { const a = Buffer.from(sign(uid, id)), b = Buffer.from(String(sig || '')); return a.length === b.length && timingSafeEqual(a, b) }
 
 function vapid() {
+  const PUBLIC = process.env.VAPID_PUBLIC_KEY, PRIVATE = process.env.VAPID_PRIVATE_KEY
   if (!PUBLIC || !PRIVATE) throw Object.assign(new Error('Push is not configured on the server.'), { status: 503 })
-  webpush.setVapidDetails('https://kairo-chi-gilt.vercel.app', PUBLIC, PRIVATE)
+  webpush.setVapidDetails(process.env.KAIRO_ORIGIN || 'https://kairo-chi-gilt.vercel.app', PUBLIC, PRIVATE)
 }
 
 async function deliver(sql, userId, payload) {

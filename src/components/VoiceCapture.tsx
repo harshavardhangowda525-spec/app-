@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { apiUrl } from '../lib/apiBase'
 import { Check, Keyboard, Mic, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -72,7 +73,7 @@ export default function VoiceCapture({ onClose }: { onClose: () => void }) {
   const send = async (body: Record<string, unknown>) => {
     setPhase('thinking')
     try {
-      const r = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ai-key': getXaiKey() },
+      const r = await fetch(apiUrl('/api/voice'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ai-key': getXaiKey() },
         body: JSON.stringify({ ...body, today, weekday: weekdayLong(today), leads: leads.map(l => l.contactName ? `${l.contactName} (${l.businessName})` : l.businessName) }) })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error || `Error ${r.status}`)

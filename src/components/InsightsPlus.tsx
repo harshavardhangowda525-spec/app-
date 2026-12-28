@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { apiUrl } from '../lib/apiBase'
 import { ArrowDownRight, ArrowUpRight, Bot, Clock3, Minus, Sparkles, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { correlations, energyByHour, planVsReality, weekKey, weekMetrics, type WeekMetrics } from '../lib/insightsPlus'
@@ -134,7 +135,7 @@ function Coach({ m, prev }: { m: WeekMetrics; prev: WeekMetrics }) {
     setBusy(true); setErr('')
     try {
       const summary = { thisWeek: strip(m), lastWeek: strip(prev) }
-      const r = await fetch('/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ai-key': getXaiKey() }, body: JSON.stringify({ summary }) })
+      const r = await fetch(apiUrl('/api/coach'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ai-key': getXaiKey() }, body: JSON.stringify({ summary }) })
       const b = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(b.error || `Coach failed (${r.status})`)
       useStore.setState(s => ({ coachNotes: { ...s.coachNotes, [key]: b.text } }))
