@@ -11,12 +11,12 @@ import type { Data } from '../store/useStore'
 export type BandKey = 'gym' | 'study' | 'fuel' | 'business' | 'sleep' | 'focus'
 export interface Band { key: BandKey; label: string; color: string; value: number; applies: boolean; detail: string }
 export const BAND_META: Record<BandKey, { label: string; color: string; weight: number }> = {
-  gym: { label: 'Gym', color: '#FF8FA8', weight: 1 },
-  study: { label: 'Study', color: '#FFCF7A', weight: 1.2 },
-  fuel: { label: 'Fuel', color: '#9BE7C4', weight: 1 },
-  business: { label: 'Business', color: '#8FB8FF', weight: 1.2 },
-  sleep: { label: 'Sleep', color: '#C9B8FF', weight: 0.8 },
-  focus: { label: 'Focus', color: '#FFB59A', weight: 1 },
+  gym: { label: 'Gym', color: '#ff5a45', weight: 1 },
+  study: { label: 'Study', color: '#ffd27a', weight: 1.2 },
+  fuel: { label: 'Fuel', color: '#4bdc63', weight: 1 },
+  business: { label: 'Business', color: '#8fa8ff', weight: 1.2 },
+  sleep: { label: 'Sleep', color: '#eeedea', weight: 0.8 },
+  focus: { label: 'Focus', color: '#ff7a38', weight: 1 },
 }
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 
@@ -70,7 +70,7 @@ export function gemFor(data: Data, date: string): Gem {
   const live = bands.filter(b => b.applies)
   const strongest = [...live].sort((a, b) => b.value - a.value)[0]
   const tier: GemTier = score >= 85 ? 'radiant' : score >= 70 ? 'bright' : score >= 55 ? 'calm' : 'dull'
-  return { date, score, tier, color: tier === 'dull' ? '#5E5C72' : strongest?.color ?? '#C9B8FF', full: live.filter(b => b.value >= 0.99).length, strongest: strongest?.key ?? null }
+  return { date, score, tier, color: tier === 'dull' ? '#8d8985' : strongest?.color ?? '#eeedea', full: live.filter(b => b.value >= 0.99).length, strongest: strongest?.key ?? null }
 }
 /** Consecutive days (up to yesterday, plus today if already earned) with at least a Calm gem. */
 export function gemStreak(data: Data, today = dateKey()) {

@@ -84,4 +84,4 @@ export function level(v: number, max: number) {
   return r > 0.75 ? 4 : r > 0.5 ? 3 : r > 0.25 ? 2 : 1
 }
 
-export const LEVEL_COLORS = ['rgb(255 255 255 / 0.055)', '#4a2e47', '#8c4a63', '#E07A8C', '#FFC4AE']
+export const LEVEL_COLORS = ['#ffffff0f', '#434a58', '#7a869c', '#b9c2d2', '#f6f4f1']

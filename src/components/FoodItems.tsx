@@ -8,7 +8,7 @@ import type { FoodItem, UsualMeal } from '../lib/types'
 import { uid } from '../lib/time'
 import { useStore } from '../store/useStore'
 
-const ORB = ['linear-gradient(145deg,#ffd9a0,#d99a4c)', 'linear-gradient(145deg,#ffc7a8,#e0734a)', 'linear-gradient(145deg,#c9f0d8,#6cc59a)', 'linear-gradient(145deg,#d9ccff,#8f7be0)', 'linear-gradient(145deg,#fff0c8,#f2c35c)']
+const ORB = ['linear-gradient(145deg,#ffd9a0,#d99a4c)', 'linear-gradient(145deg,#ffb27a,#e0734a)', 'linear-gradient(145deg,#c9f0d8,#3bbf55)', 'linear-gradient(145deg,#dbe4ff,#6f86d8)', 'linear-gradient(145deg,#fff0c8,#f2c35c)']
 export const emojiFor = (it: FoodItem) => (it.food && foodById.get(it.food)?.emoji) || '🍽️'
 
 /** Number that flips when it changes. */
@@ -26,8 +26,8 @@ function SizeSeg({ value, onChange, id }: { value: Size; onChange: (s: Size) => 
   return (
     <div className="relative flex rounded-[12px] p-[3px] bg-black/25 border border-white/10 w-full">
       {(['S', 'M', 'L'] as const).map(s => (
-        <button key={s} onClick={() => { onChange(s); navigator.vibrate?.(8) }} className={`relative flex-1 h-7 text-[11px] font-extrabold z-[1] ${value === s ? 'text-[#2A1420]' : 'text-ink-2'}`}>
-          {value === s && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] -z-[1]" style={{ background: 'linear-gradient(90deg,#fff,#ffe3d6)', boxShadow: '0 0 16px #ffb59a88' }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
+        <button key={s} onClick={() => { onChange(s); navigator.vibrate?.(8) }} className={`relative flex-1 h-7 text-[11px] font-extrabold z-[1] ${value === s ? 'text-[#240b00]' : 'text-ink-2'}`}>
+          {value === s && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] -z-[1]" style={{ background: 'linear-gradient(90deg,#fff,#ffe3cf)', boxShadow: '0 0 16px #ff7a3888' }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
           {s === 'S' ? 'Small' : s === 'M' ? 'Medium' : 'Large'}
         </button>
       ))}
@@ -67,10 +67,10 @@ export function ItemCard({ it, idx, onChange, onFix, onRemove }: { it: FoodItem;
       {sized && (
         <div className="flex items-center gap-2.5 mt-2">
           <SizeSeg id={`${idx}-${it.food ?? it.name}`} value={it.size ?? 'M'} onChange={s => onChange(withCount(it, count, s))} />
-          <motion.b key={it.kcal} initial={{ scale: 1.25, color: '#FFB59A' }} animate={{ scale: 1, color: '#F5F3FA' }} className="text-[12.5px] w-14 text-right shrink-0">{Math.round(it.kcal)}</motion.b>
+          <motion.b key={it.kcal} initial={{ scale: 1.25, color: '#ff7a38' }} animate={{ scale: 1, color: '#f3f1ee' }} className="text-[12.5px] w-14 text-right shrink-0">{Math.round(it.kcal)}</motion.b>
         </div>
       )}
-      {!sized && <div className="text-right text-[11px] text-ink-2 font-bold mt-1">{count} {unitLabel(unit, count)} · <motion.span key={it.kcal} initial={{ color: '#FFB59A' }} animate={{ color: '#F5F3FA' }}>{Math.round(it.kcal)} kcal</motion.span></div>}
+      {!sized && <div className="text-right text-[11px] text-ink-2 font-bold mt-1">{count} {unitLabel(unit, count)} · <motion.span key={it.kcal} initial={{ color: '#ff7a38' }} animate={{ color: '#f3f1ee' }}>{Math.round(it.kcal)} kcal</motion.span></div>}
     </motion.div>
   )
 }
@@ -90,15 +90,15 @@ export function FixSheet({ it, photo, onPick, onClose, onManual }: { it: FoodIte
     <motion.div className="fixed inset-0 z-[70] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0 bg-black/65" onClick={onClose} />
       <motion.div className="relative w-full max-w-[480px] max-h-[88dvh] overflow-y-auto no-scrollbar rounded-t-[28px] border-t border-white/15 px-4 pt-3 pb-[max(18px,env(safe-area-inset-bottom))]"
-        style={{ background: 'linear-gradient(180deg,#1b1830,#100f1c)' }} initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
+        style={{ background: 'linear-gradient(180deg,#232120,#171514)' }} initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/20" />
-        <div className="flex items-center justify-between"><div><div className="label !text-ink-3 !text-[10px]">Fix item</div><div className="text-[20px] font-extrabold">What is <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}>this?</span></div></div>
+        <div className="flex items-center justify-between"><div><div className="label !text-ink-3 !text-[10px]">Fix item</div><div className="text-[20px] font-extrabold">What is <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }}>this?</span></div></div>
           <button onClick={onClose} aria-label="Close" className="size-9 rounded-full glass grid place-items-center"><X size={16} /></button></div>
         {photo && (
           <div className="relative h-[120px] rounded-[20px] overflow-hidden mt-3 border border-white/10">
             <motion.img src={photo} alt="" className="absolute inset-0 size-full object-cover" initial={{ scale: 1 }} animate={{ scale: 1.25 }} transition={{ duration: 6, ease: 'easeOut' }} />
             <div className="absolute inset-0 kai-scanlines" />
-            <div className="absolute left-1/2 top-1/2 size-[96px] -m-[48px] rounded-full border-2 border-peach/80" style={{ boxShadow: '0 0 24px #ffb59a88, inset 0 0 24px #ffb59a44' }} />
+            <div className="absolute left-1/2 top-1/2 size-[96px] -m-[48px] rounded-full border-2 border-peach/80" style={{ boxShadow: '0 0 24px #ff7a3888, inset 0 0 24px #ff7a3844' }} />
             <span className="absolute left-2.5 bottom-2.5 text-[10px] font-bold px-2 py-1 rounded-full bg-black/70 border border-white/15">AI saw: {it.name}</span>
           </div>
         )}
@@ -106,7 +106,7 @@ export function FixSheet({ it, photo, onPick, onClose, onManual }: { it: FoodIte
         <div className="space-y-1.5 mt-1.5">
           {guesses.map((g, i) => {
             const f = foodById.get(g.food)!, n = nutrition(f, 1)
-            const pct = Math.round((g.p ?? 0) * 100), col = ['#9BE7C4', '#C9B8FF', '#FFCF7A'][i]
+            const pct = Math.round((g.p ?? 0) * 100), col = ['#4bdc63', '#eeedea', '#ffd27a'][i]
             const sel = g.food === it.food
             return (
               <motion.button key={g.food} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.08 }} onClick={() => onPick(g.food)}
@@ -143,14 +143,14 @@ export function FixSheet({ it, photo, onPick, onClose, onManual }: { it: FoodIte
             <Pill onClick={() => onManual({ ...it, ...m, food: undefined, src: 'ai', count: 1, size: 'M', alts: it.alts })}>Use these numbers</Pill>
           </div>
         )}
-        <div className="flex gap-2 mt-3 items-center text-[11px] text-ink-2 px-3 py-2.5 rounded-[14px] border border-lavender/25" style={{ background: 'linear-gradient(90deg,#c9b8ff1a,#ffb59a10)' }}>✦ Kairo remembers your fix — next time it’s chosen automatically.</div>
+        <div className="flex gap-2 mt-3 items-center text-[11px] text-ink-2 px-3 py-2.5 rounded-[14px] border border-lavender/25" style={{ background: 'linear-gradient(90deg,#eeedea1a,#ff7a3810)' }}>✦ Kairo remembers your fix — next time it’s chosen automatically.</div>
       </motion.div>
     </motion.div>,
     document.body,
   )
 }
 function Pill({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return <button onClick={onClick} className="w-full h-10 rounded-full font-extrabold text-[13px] text-[#1B1430]" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>{children}</button>
+  return <button onClick={onClick} className="w-full h-10 rounded-full font-extrabold text-[13px] text-[#191818]" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>{children}</button>
 }
 
 /** Search the table and add an item. */
@@ -162,7 +162,7 @@ export function AddFoodSheet({ onAdd, onClose }: { onAdd: (it: FoodItem) => void
     <motion.div className="fixed inset-0 z-[70] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div className="absolute inset-0 bg-black/65" onClick={onClose} />
       <motion.div className="relative w-full max-w-[480px] max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[28px] border-t border-white/15 px-4 pt-3 pb-[max(18px,env(safe-area-inset-bottom))]"
-        style={{ background: 'linear-gradient(180deg,#1b1830,#100f1c)' }} initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
+        style={{ background: 'linear-gradient(180deg,#232120,#171514)' }} initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/20" />
         <div className="flex items-center justify-between"><div className="text-[19px] font-extrabold">Add food</div><button onClick={onClose} aria-label="Close" className="size-9 rounded-full glass grid place-items-center"><X size={16} /></button></div>
         <label className="mt-3 h-11 rounded-full bg-white/[.06] border border-white/12 flex items-center gap-2 px-3.5">

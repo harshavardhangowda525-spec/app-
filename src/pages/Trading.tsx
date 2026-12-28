@@ -44,8 +44,8 @@ export default function Trading() {
       <Segmented value={kind} onChange={setKind} options={[{ v: 'paper', l: 'Paper trades' }, { v: 'real', l: 'Real trades' }]} />
       <div className="grid grid-cols-3 gap-2">
         <Stat label="Entries" value={list.length} />
-        <Stat label="Win rate" value={closed.length ? `${Math.round((wins / closed.length) * 100)}%` : '—'} accent="#9BE7C4" />
-        <Stat label="Avg R:R" value={rrs.length ? `1:${(rrs.reduce((a, b) => a + b, 0) / rrs.length).toFixed(1)}` : '—'} accent="#FFB59A" />
+        <Stat label="Win rate" value={closed.length ? `${Math.round((wins / closed.length) * 100)}%` : '—'} accent="#4bdc63" />
+        <Stat label="Avg R:R" value={rrs.length ? `1:${(rrs.reduce((a, b) => a + b, 0) / rrs.length).toFixed(1)}` : '—'} accent="#ff7a38" />
       </div>
       <SetupStats kind={kind} />
       <p className="text-xs text-ink-3">A journal only — Kairo never places trades. {kind === 'real' ? 'Real trades are kept separate from paper practice.' : ''}</p>

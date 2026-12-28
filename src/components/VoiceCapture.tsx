@@ -20,8 +20,8 @@ type VItem =
 
 const EXP_CATS = ['Food', 'Travel', 'Gym & health', 'Education', 'Business', 'Subscriptions', 'Shopping', 'Family', 'Other']
 const META: Record<VItem['type'], { icon: string; bg: string }> = {
-  lead: { icon: '📞', bg: '#9be7c422' }, meal: { icon: '🍽', bg: '#ffb59a22' }, expense: { icon: '₹', bg: '#ffcf7a22' },
-  deadline: { icon: '📚', bg: '#c9b8ff22' }, task: { icon: '✅', bg: '#8fb8ff22' }, water: { icon: '💧', bg: '#8fb8ff22' },
+  lead: { icon: '📞', bg: '#4bdc6322' }, meal: { icon: '🍽', bg: '#ff7a3822' }, expense: { icon: '₹', bg: '#ffd27a22' },
+  deadline: { icon: '📚', bg: '#eeedea22' }, task: { icon: '✅', bg: '#8fa8ff22' }, water: { icon: '💧', bg: '#8fa8ff22' },
 }
 function describe(it: VItem): [string, string] {
   switch (it.type) {
@@ -39,8 +39,8 @@ export function VoiceButton({ className = '' }: { className?: string }) {
   return (
     <>
       <motion.button whileTap={{ scale: 0.88 }} onClick={() => setOpen(true)} aria-label="Voice quick-capture"
-        className={`size-10 rounded-full grid place-items-center shadow-[0_6px_18px_rgba(238,120,158,.45)] ${className}`} style={{ background: 'radial-gradient(circle,#FFC79E,#EE789E)' }}>
-        <Mic size={18} color="#2A1420" />
+        className={`size-10 rounded-full grid place-items-center shadow-[0_6px_18px_rgba(224,67,42,.45)] ${className}`} style={{ background: 'radial-gradient(circle,#ff8a44,#e0432a)' }}>
+        <Mic size={18} color="#240b00" />
       </motion.button>
       {open && <VoiceCapture onClose={() => setOpen(false)} />}
     </>
@@ -113,8 +113,8 @@ export default function VoiceCapture({ onClose }: { onClose: () => void }) {
   const chosen = items.filter((_, i) => keep[i])
 
   return createPortal(
-    <motion.div className="fixed inset-0 z-[58] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      style={{ background: 'radial-gradient(120% 55% at 50% -5%,#3a1f4a90,transparent 60%),#0A0A12' }}>
+    <motion.div data-cover className="fixed inset-0 z-[58] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+      style={{ background: 'radial-gradient(120% 55% at 50% -5%,#35333290,transparent 60%),#0b0a0a' }}>
       <div className="mx-auto max-w-[480px] min-h-full flex flex-col px-4 pt-[max(18px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))]">
         <div className="flex items-start justify-between">
           <div><div className="text-[10px] font-extrabold tracking-[.13em] text-ink-3 uppercase">Quick capture</div>
@@ -128,19 +128,19 @@ export default function VoiceCapture({ onClose }: { onClose: () => void }) {
               onClick={() => { if (phase === 'rec' && secs < 1) return; if (phase === 'rec') stop() }}
               disabled={phase === 'thinking'} animate={{ scale: phase === 'rec' ? 1.08 : 1 }} aria-label={phase === 'rec' ? 'Stop recording' : 'Hold to talk'}
               className="relative size-[112px] rounded-full grid place-items-center select-none touch-none"
-              style={{ background: 'radial-gradient(circle,#FFC79E,#EE789E)', boxShadow: '0 0 0 10px #ff8fa822,0 0 0 22px #ff8fa811,0 0 50px #ff8fa8aa' }}>
+              style={{ background: 'radial-gradient(circle,#ff8a44,#e0432a)', boxShadow: '0 0 0 10px #ff5a4522,0 0 0 22px #ff5a4511,0 0 50px #ff5a45aa' }}>
               {phase === 'rec' && [0, 0.8].map(d => <motion.span key={d} className="absolute -inset-1.5 rounded-full border-2 border-pink" initial={{ scale: 1, opacity: 0.9 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 1.6, repeat: Infinity, delay: d }} />)}
-              {phase === 'thinking' ? <span className="size-9 rounded-full border-[3px] border-[#2A1420]/25 border-t-[#2A1420] animate-spin" /> : <Mic size={40} color="#2A1420" />}
+              {phase === 'thinking' ? <span className="size-9 rounded-full border-[3px] border-[#240b00]/25 border-t-[#240b00] animate-spin" /> : <Mic size={40} color="#240b00" />}
             </motion.button>
             <div className="flex gap-[3px] items-center h-12 mt-6">
-              {levels.map((l, i) => <motion.i key={i} className="w-1 rounded-full" style={{ background: 'linear-gradient(#FFC79E,#C9B8FF)' }} animate={{ height: phase === 'rec' ? 6 + l * 40 : 6 }} transition={{ duration: 0.1 }} />)}
+              {levels.map((l, i) => <motion.i key={i} className="w-1 rounded-full" style={{ background: 'linear-gradient(#ff8a44,#eeedea)' }} animate={{ height: phase === 'rec' ? 6 + l * 40 : 6 }} transition={{ duration: 0.1 }} />)}
             </div>
             <div className="text-[12px] text-ink-2 mt-2 text-center">{phase === 'rec' ? `${secs}s · release (or tap) to finish` : phase === 'thinking' ? 'Turning your words into actions…' : 'Hold the mic and talk. Tap once to start/stop hands-free.'}</div>
             <div className="text-[11px] text-ink-3 mt-4 text-center max-w-[300px] leading-relaxed">Try: “Called Ravi, he's interested, follow up Tuesday. Had 3 chapatis with paneer. Spent 450 on fuel.”</div>
             {phase === 'idle' && (typing ? (
               <div className="w-full mt-5 flex gap-2">
                 <input autoFocus value={typed} onChange={e => setTyped(e.target.value)} placeholder="Type it instead…" className="field flex-1" onKeyDown={e => e.key === 'Enter' && typed.trim() && send({ text: typed.trim() })} />
-                <button disabled={!typed.trim()} onClick={() => send({ text: typed.trim() })} className="h-11 px-4 rounded-full font-extrabold text-[13px] text-[#1B1430] disabled:opacity-40" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>Go</button>
+                <button disabled={!typed.trim()} onClick={() => send({ text: typed.trim() })} className="h-11 px-4 rounded-full font-extrabold text-[13px] text-[#191818] disabled:opacity-40" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>Go</button>
               </div>
             ) : <button onClick={() => setTyping(true)} className="mt-5 text-[12px] font-bold text-lavender flex items-center gap-1.5"><Keyboard size={14} /> Type instead</button>)}
           </div>
@@ -177,7 +177,7 @@ export default function VoiceCapture({ onClose }: { onClose: () => void }) {
             <div className="flex gap-2 pt-4">
               <button onClick={() => { setItems([]); setPhase('idle') }} className="flex-1 h-12 rounded-full glass font-extrabold text-[13px]">Redo</button>
               <motion.button whileTap={{ scale: 0.97 }} disabled={!chosen.length} onClick={() => { saveAll(chosen); navigator.vibrate?.([20, 40, 20]); onClose() }}
-                className="flex-[1.6] h-12 rounded-full font-extrabold text-[#1B1430] disabled:opacity-40" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>
+                className="flex-[1.6] h-12 rounded-full font-extrabold text-[#191818] disabled:opacity-40" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>
                 Save {chosen.length === items.length && items.length > 1 ? `all ${items.length}` : chosen.length}</motion.button>
             </div>
           </div>

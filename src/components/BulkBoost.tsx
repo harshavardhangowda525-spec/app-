@@ -41,8 +41,8 @@ export function BoostCard({ items, setItems, t }: { items: FoodItem[]; setItems:
 
   return (
     <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.7 }}
-      className="relative overflow-hidden rounded-[20px] p-3 border border-lavender/25" style={{ background: 'linear-gradient(150deg,#2b2140,#17122a)' }}>
-      <motion.div aria-hidden className="absolute -inset-[40%] pointer-events-none" style={{ background: 'conic-gradient(from 0deg,transparent,#c9b8ff22,transparent 30%)' }}
+      className="relative overflow-hidden rounded-[20px] p-3 border border-lavender/25" style={{ background: 'linear-gradient(150deg,#2f2d2c,#1d1b1a)' }}>
+      <motion.div aria-hidden className="absolute -inset-[40%] pointer-events-none" style={{ background: 'conic-gradient(from 0deg,transparent,#eeedea22,transparent 30%)' }}
         animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 6, ease: 'linear' }} />
       <div className="relative">
         <div className="flex justify-between items-center">
@@ -54,7 +54,7 @@ export function BoostCard({ items, setItems, t }: { items: FoodItem[]; setItems:
           </AnimatePresence>
         </div>
         {boosted.length
-          ? <div className="h-[7px] rounded-full bg-white/8 overflow-hidden mt-2 mb-1"><motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#FFC4AE,#9BE7C4)' }} animate={{ width: `${Math.max(8, pct * 100)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} /></div>
+          ? <div className="h-[7px] rounded-full bg-white/8 overflow-hidden mt-2 mb-1"><motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#ff9a5c,#4bdc63)' }} animate={{ width: `${Math.max(8, pct * 100)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} /></div>
           : <div className="text-[10.5px] text-ink-2 mt-0.5">Short by ~{sug.gap.kcal} kcal and ~{sug.gap.protein} g protein for this meal — protein first</div>}
         <div className="flex flex-col gap-1.5 mt-2">
           {chips.map((f, i) => {
@@ -131,7 +131,7 @@ export function GapSheet({ open, onClose, gap, onTweak }: { open: boolean; onClo
             return (
               <motion.div key={`${mode}-${x.c.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
                 className={`rounded-[20px] p-3 border ${i === 0 ? 'border-success/35' : 'border-white/8 bg-white/[.03]'}`}
-                style={i === 0 ? { background: 'linear-gradient(150deg,#9be7c41a,#9be7c405)' } : undefined}>
+                style={i === 0 ? { background: 'linear-gradient(150deg,#4bdc631a,#4bdc6305)' } : undefined}>
                 <div className="flex justify-between items-start gap-2">
                   <b className="text-[13px]">{x.c.title}</b>
                   {i === 0 ? <span className="text-[10px] font-extrabold text-success shrink-0">BEST</span>
@@ -141,7 +141,7 @@ export function GapSheet({ open, onClose, gap, onTweak }: { open: boolean; onClo
                 {i === 0 && (
                   <>
                     <div className="flex justify-between text-xs mt-1.5"><span className="text-ink-2">Total</span><b>+{Math.round(x.tot.kcal)} kcal · +{Math.round(x.tot.protein)} g protein</b></div>
-                    <div className="h-[7px] rounded-full bg-white/8 overflow-hidden my-1.5"><motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#FFC4AE,#9BE7C4)' }} initial={{ width: 0 }} animate={{ width: `${cover}%` }} transition={{ duration: 1.1, delay: 0.2 }} /></div>
+                    <div className="h-[7px] rounded-full bg-white/8 overflow-hidden my-1.5"><motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#ff9a5c,#4bdc63)' }} initial={{ width: 0 }} animate={{ width: `${cover}%` }} transition={{ duration: 1.1, delay: 0.2 }} /></div>
                   </>
                 )}
                 <div className="flex gap-1.5 mt-2">
@@ -170,7 +170,7 @@ export function BoostPrefsFields() {
   return (
     <>
       <Field label="Diet (Bulk Boost suggestions)">
-        <div className="flex gap-1.5">{(['veg', 'egg', 'nonveg'] as const).map(d => <button key={d} onClick={() => update({ diet: d })} className={`flex-1 h-9 rounded-full text-xs font-bold ${prefs.diet === d ? 'bg-lavender text-[#1B1430]' : 'glass text-ink-2'}`}>{DIET_LABEL[d]}</button>)}</div>
+        <div className="flex gap-1.5">{(['veg', 'egg', 'nonveg'] as const).map(d => <button key={d} onClick={() => update({ diet: d })} className={`flex-1 h-9 rounded-full text-xs font-bold ${prefs.diet === d ? 'bg-lavender text-[#191818]' : 'glass text-ink-2'}`}>{DIET_LABEL[d]}</button>)}</div>
       </Field>
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-ink-2">Suggest whey protein</span>

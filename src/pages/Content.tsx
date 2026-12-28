@@ -7,7 +7,7 @@ import type { ContentItem, ContentStatus, ResearchItem } from '../lib/types'
 import { useStore } from '../store/useStore'
 
 const STATUSES: ContentStatus[] = ['Idea', 'Scripted', 'Recorded', 'Edited', 'Scheduled', 'Published']
-const SC: Record<ContentStatus, string> = { Idea: '#9A98AE', Scripted: '#8FB8FF', Recorded: '#FFCF7A', Edited: '#FF9ECF', Scheduled: '#C9B8FF', Published: '#9BE7C4' }
+const SC: Record<ContentStatus, string> = { Idea: '#b0aca7', Scripted: '#8fa8ff', Recorded: '#ffd27a', Edited: '#ff9d7a', Scheduled: '#eeedea', Published: '#4bdc63' }
 
 export function ContentStudio() {
   const content = useStore(s => s.content)

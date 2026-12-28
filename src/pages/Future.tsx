@@ -1,3 +1,4 @@
+import { SnowLedge } from '../components/ui'
 import { motion } from 'framer-motion'
 import { ChevronLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -6,8 +7,8 @@ import { useNav } from '../store/nav'
 import { useStore } from '../store/useStore'
 
 const TABS: { key: Projection['key']; l: string; color: string }[] = [
-  { key: 'weight', l: 'Weight', color: '#9BE7C4' }, { key: 'nios', l: 'NIOS', color: '#FFCF7A' },
-  { key: 'revenue', l: 'Revenue', color: '#8FB8FF' }, { key: 'savings', l: 'Savings', color: '#C9B8FF' },
+  { key: 'weight', l: 'Weight', color: '#4bdc63' }, { key: 'nios', l: 'NIOS', color: '#ffd27a' },
+  { key: 'revenue', l: 'Revenue', color: '#8fa8ff' }, { key: 'savings', l: 'Savings', color: '#eeedea' },
 ]
 
 /** History (solid, drawn in) + projected future (dashed) + what-if future (animated) on one chart. */
@@ -32,9 +33,9 @@ function FutureChart({ p, extra, color }: { p: Projection; extra: number; color:
       <motion.path d={area} fill={`url(#fa-${p.key})`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} />
       <motion.path d={line(hist)} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" pathLength={1} strokeDasharray="1" initial={{ strokeDashoffset: 1 }} animate={{ strokeDashoffset: 0 }} transition={{ duration: 1.4, ease: [0.2, 0.8, 0.2, 1] }} />
       <path d={line(base)} fill="none" stroke="#ffffff40" strokeWidth="2" strokeDasharray="3 5" />
-      <motion.path fill="none" stroke="#C9B8FF" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 6" animate={{ d: line(what) }} initial={false} transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-        style={{ filter: 'drop-shadow(0 0 6px #c9b8ff)' }} />
-      <motion.circle r="5" fill="#fff" animate={{ cx: X(what[what.length - 1].x), cy: Y(what[what.length - 1].y) }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} style={{ filter: 'drop-shadow(0 0 8px #c9b8ff)' }} />
+      <motion.path fill="none" stroke="#eeedea" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 6" animate={{ d: line(what) }} initial={false} transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+        style={{ filter: 'drop-shadow(0 0 6px #eeedea)' }} />
+      <motion.circle r="5" fill="#fff" animate={{ cx: X(what[what.length - 1].x), cy: Y(what[what.length - 1].y) }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} style={{ filter: 'drop-shadow(0 0 8px #eeedea)' }} />
     </svg>
   )
 }
@@ -54,11 +55,12 @@ export default function Future() {
     <div className="space-y-3.5 relative">
       <div className="flex items-center gap-2 pt-2">
         <button onClick={back} aria-label="Back" className="size-9 rounded-full glass grid place-items-center"><ChevronLeft size={18} /></button>
-        <div><div className="label !text-ink-3 !text-[10px]">Future you</div><div className="text-[22px] font-extrabold tracking-tight">If you keep this <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}>pace…</span></div></div>
+        <div><div className="label !text-ink-3 !text-[10px]">Future you</div><div className="text-[22px] font-extrabold tracking-tight">If you keep this <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }}>pace…</span></div></div>
       </div>
+      <SnowLedge />
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4">
         {TABS.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={`relative shrink-0 h-8 px-3.5 rounded-full text-[11.5px] font-extrabold ${tab === t.key ? 'text-[#2A1420]' : 'text-ink-2 bg-white/[.06]'}`}>
+          <button key={t.key} onClick={() => setTab(t.key)} className={`relative shrink-0 h-8 px-3.5 rounded-full text-[11.5px] font-extrabold ${tab === t.key ? 'text-[#240b00]' : 'text-ink-2 bg-white/[.06]'}`}>
             {tab === t.key && <motion.span layoutId="fut-tab" className="absolute inset-0 rounded-full bg-white -z-0" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
             <span className="relative">{t.l}</span>
           </button>
@@ -83,7 +85,7 @@ export default function Future() {
                 <div className="flex items-center justify-between gap-2"><b className="text-[12.5px]">{p.slider.label(ex)}</b>
                   <motion.span key={whatIf.value} initial={{ scale: 1.25, opacity: 0.5 }} animate={{ scale: 1, opacity: 1 }} className="text-[12px] font-black text-success text-right">{whatIf.value}</motion.span></div>
                 <input type="range" min={p.slider.min} max={p.slider.max} step={p.slider.step} value={ex} onChange={e => { setExtra(s => ({ ...s, [tab]: Number(e.target.value) })); navigator.vibrate?.(4) }}
-                  className="w-full mt-3 accent-[#EE789E]" aria-label={p.slider.label(ex)} />
+                  className="w-full mt-3 accent-[#e0432a]" aria-label={p.slider.label(ex)} />
                 <div className="text-[11px] text-ink-2 mt-1">{whatIf.sub}</div>
               </div>
               {tab === 'weight' && (
@@ -106,12 +108,12 @@ export default function Future() {
           <motion.button key={x.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + k * 0.06 }} onClick={() => setTab(x.key)}
             className={`text-left rounded-[16px] p-2.5 border ${tab === x.key ? 'border-white/25 bg-white/[.07]' : 'border-white/[.07] bg-white/[.03]'}`}>
             <div className="text-[9.5px] font-extrabold tracking-wider text-ink-3 uppercase">{t.l}</div>
-            <b className="text-[14px] block truncate" style={{ color: x.ready ? t.color : '#5E5C72' }}>{x.ready ? h.value : 'needs data'}</b>
+            <b className="text-[14px] block truncate" style={{ color: x.ready ? t.color : '#8d8985' }}>{x.ready ? h.value : 'needs data'}</b>
             <div className="text-[9.5px] text-ink-2 truncate">{x.ready ? h.sub : x.need}</div>
           </motion.button>
         ) })}
       </div>
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="rounded-[16px] p-3 text-[12px] border border-lavender/25" style={{ background: 'linear-gradient(90deg,#c9b8ff1a,#ffb59a10)' }}>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="rounded-[16px] p-3 text-[12px] border border-lavender/25" style={{ background: 'linear-gradient(90deg,#eeedea1a,#ff7a3810)' }}>
         <b>Biggest lever this week:</b> <span className="text-ink-2">{biggestLever(ps)}</span>
       </motion.div>
       <div className="text-[10.5px] text-ink-3 px-1">Projections use your real logged trends (last 4–6 weeks). They’re estimates, not promises — keep logging and they sharpen.</div>

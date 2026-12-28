@@ -62,7 +62,7 @@ export default function Health() {
       {/* Sleep card */}
       <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} onClick={() => setSleepOpen(true)}
         className="w-full text-left rounded-[24px] p-4 flex items-center gap-4"
-        style={{ background: 'linear-gradient(140deg,#2b3361,#191433)', border: '1px solid rgb(143 184 255 / .3)' }}>
+        style={{ background: 'linear-gradient(140deg,#3f3d3c,#211f1e)', border: '1px solid rgb(143 168 255 / .3)' }}>
         <ScoreRing value={lastSleep?.score ?? 0} size={92} label="SLEEP" empty={!lastSleep} />
         <div className="flex-1 min-w-0">
           {lastSleep ? (
@@ -101,9 +101,9 @@ export default function Health() {
                 {tot.kcal >= t.kcal ? 'Surplus hit ✓' : `${Math.round(t.kcal - tot.kcal)} kcal short`}
               </button>
             </div>
-            <GBar pct={(tot.kcal / t.kcal) * 100} grad="linear-gradient(90deg,#FFC4AE,#FF8FA8)" h={8} />
+            <GBar pct={(tot.kcal / t.kcal) * 100} grad="linear-gradient(90deg,#ff9a5c,#ff5a45)" h={8} />
             <div className="flex gap-2.5">
-              {([['Protein', tot.protein, t.protein, '#9BE7C4'], ['Carbs', tot.carbs, t.carbs, '#FFCF7A'], ['Fat', tot.fat, t.fat, '#FF9ECF']] as const).map(([l, v, g, c], i) => (
+              {([['Protein', tot.protein, t.protein, '#4bdc63'], ['Carbs', tot.carbs, t.carbs, '#ffd27a'], ['Fat', tot.fat, t.fat, '#ff9d7a']] as const).map(([l, v, g, c], i) => (
                 <div key={l} className="flex-1 min-w-0">
                   <div className="text-[11px] text-ink-2 font-semibold">{l}</div>
                   <div className="my-1"><GBar pct={(v / g) * 100} grad={c} h={5} delay={0.2 + i * 0.1} /></div>
@@ -113,8 +113,8 @@ export default function Health() {
             </div>
             {showGapCta && (
               <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.4 }} whileTap={{ scale: 0.96 }}
-                onClick={() => setGapOpen(true)} className="w-full h-11 rounded-full font-extrabold text-sm text-[#1B1430] flex items-center justify-center gap-1.5"
-                style={{ background: 'linear-gradient(90deg,#C9B8FF,#FFB59A)' }}>
+                onClick={() => setGapOpen(true)} className="w-full h-11 rounded-full font-extrabold text-sm text-[#191818] flex items-center justify-center gap-1.5"
+                style={{ background: 'linear-gradient(90deg,#eeedea,#ff7a38)' }}>
                 <Zap size={15} fill="currentColor" /> Close today's gap{gap!.protein >= 10 ? ` · ${gap!.protein} g protein` : ''}
               </motion.button>
             )}
@@ -158,8 +158,8 @@ export default function Health() {
       </Section>
 
       <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} whileTap={{ scale: 0.96 }} onClick={() => setMealOpen('new')}
-        className="w-full h-[52px] rounded-[26px] flex items-center justify-center gap-2 font-extrabold text-on-peach shadow-[0_10px_24px_rgba(255,140,140,.4)]"
-        style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>
+        className="w-full h-[52px] rounded-[26px] flex items-center justify-center gap-2 font-extrabold text-on-peach shadow-[0_10px_24px_rgba(255,110,50,.4)]"
+        style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>
         <Camera size={20} /> Snap a meal
       </motion.button>
 
@@ -182,11 +182,11 @@ function FuelRing({ pct, innerRef }: { pct: number; innerRef: React.RefObject<HT
   return (
     <div ref={innerRef} className="relative size-[54px] shrink-0">
       <svg viewBox="0 0 54 54" className="size-full -rotate-90">
-        <defs><linearGradient id="fuelg"><stop offset="0" stopColor="#FFC4AE" /><stop offset="1" stopColor="#FF8FA8" /></linearGradient></defs>
+        <defs><linearGradient id="fuelg"><stop offset="0" stopColor="#ff9a5c" /><stop offset="1" stopColor="#ff5a45" /></linearGradient></defs>
         <circle cx="27" cy="27" r={r} fill="none" stroke="rgb(255 255 255 / .08)" strokeWidth="6" />
         <motion.circle cx="27" cy="27" r={r} fill="none" stroke="url(#fuelg)" strokeWidth="6" strokeLinecap="round" strokeDasharray={C}
           initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - Math.min(1, pct)) }} transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
-          style={{ filter: 'drop-shadow(0 0 5px #ff8fa8aa)' }} />
+          style={{ filter: 'drop-shadow(0 0 5px #ff5a45aa)' }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-[11px] font-extrabold">{Math.round(Math.min(1, pct) * 100)}%</div>
     </div>
@@ -208,17 +208,17 @@ function ScoreRing({ value, size, label, empty, big }: { value: number; size: nu
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <defs><linearGradient id={id}><stop offset="0" stopColor="#6E8BEA" /><stop offset="1" stopColor="#C9B8FF" /></linearGradient></defs>
+        <defs><linearGradient id={id}><stop offset="0" stopColor="#6E8BEA" /><stop offset="1" stopColor="#eeedea" /></linearGradient></defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / .08)" strokeWidth={sw} />
         <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${id})`} strokeWidth={sw} strokeLinecap="round" strokeDasharray={c}
           initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - (empty ? 0 : value / 100)) }} transition={{ duration: 1.6, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-          style={{ filter: 'drop-shadow(0 0 6px #8fb8ff)' }} />
+          style={{ filter: 'drop-shadow(0 0 6px #8fa8ff)' }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           {big && <div className="text-[38px] leading-none">🌙</div>}
           <div className={`${big ? 'text-[44px]' : 'text-[28px]'} font-extrabold tracking-[-0.05em] leading-none`}>{empty ? '—' : value}</div>
-          <div className="text-[9px] font-extrabold tracking-[.14em] text-[#8FB8FF] mt-0.5">{label}</div>
+          <div className="text-[9px] font-extrabold tracking-[.14em] text-[#8fa8ff] mt-0.5">{label}</div>
         </div>
       </div>
     </div>
@@ -227,10 +227,10 @@ function ScoreRing({ value, size, label, empty, big }: { value: number; size: nu
 
 function MiniTimeline({ r }: { r: SleepRecord }) {
   const segs = (r.timeline ?? []).filter(s => s.end > r.sleepStart - 30 * 60e3 && s.start < r.wake + 30 * 60e3)
-  if (!segs.length) return <div className="h-[9px] mt-2 rounded bg-[#8fb8ff]" />
+  if (!segs.length) return <div className="h-[9px] mt-2 rounded bg-[#8fa8ff]" />
   return (
     <div className="flex gap-[2px] h-[9px] mt-2">
-      {segs.map((s, i) => <i key={i} className="rounded-[3px]" style={{ flex: Math.max(1, (s.end - s.start) / 60e3), background: s.type === 'used' ? '#FFCF7A' : (s.end - s.start) > 90 * 60e3 ? '#6E8BEA' : '#8FB8FF' }} />)}
+      {segs.map((s, i) => <i key={i} className="rounded-[3px]" style={{ flex: Math.max(1, (s.end - s.start) / 60e3), background: s.type === 'used' ? '#ffd27a' : (s.end - s.start) > 90 * 60e3 ? '#6E8BEA' : '#8fa8ff' }} />)}
     </div>
   )
 }
@@ -291,7 +291,7 @@ function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => void })
           <div className="flex gap-1.5">{(['lean-bulk', 'bulk', 'maintain'] as const).map(g => <button key={g} onClick={() => update({ goal: g })} className={`flex-1 h-9 rounded-full text-xs font-bold ${p.goal === g ? 'bg-success text-[#0a2a1c]' : 'glass text-ink-2'}`}>{GOAL_LABEL[g]}</button>)}</div>
         </Field>
         <Field label={`Sleep goal: ${fmtDur(p.sleepGoalMin)}`}>
-          <input type="range" min={360} max={600} step={15} value={p.sleepGoalMin} onChange={e => update({ sleepGoalMin: Number(e.target.value) })} className="w-full accent-[#8FB8FF]" />
+          <input type="range" min={360} max={600} step={15} value={p.sleepGoalMin} onChange={e => update({ sleepGoalMin: Number(e.target.value) })} className="w-full accent-[#8fa8ff]" />
         </Field>
         <BoostPrefsFields />
         {t ? (
@@ -373,7 +373,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
   }
 
   return createPortal(
-    <motion.div className="fixed inset-0 z-[55] bg-[#07060c] overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div data-cover className="fixed inset-0 z-[55] bg-[#0d0b0a] overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
       <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
 
@@ -415,7 +415,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
         {phase === 'reveal' && items.slice(0, TAG_SPOTS.length).map((it, i) => {
           const [x, y] = TAG_SPOTS[i]
           return (
-            <motion.div key={i} className="absolute z-[5] rounded-[12px] px-2.5 py-1.5 border border-peach/60 bg-[#0b0a12]/85 backdrop-blur shadow-[0_0_16px_#ffb59a55]"
+            <motion.div key={i} className="absolute z-[5] rounded-[12px] px-2.5 py-1.5 border border-peach/60 bg-[#0b0a0a]/85 backdrop-blur shadow-[0_0_16px_#ffb59a55]"
               style={{ left: `${x}%`, top: `${y}%` }} initial={{ scale: 0, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.15 + i * 0.25 }}>
               <div className="text-[11px] font-extrabold max-w-[130px] truncate">{it.name}</div>
@@ -427,7 +427,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
         {phase === 'pick' && (
           <div className="absolute left-[44px] right-[44px] top-[18%] bottom-[30%]">
             {([['left-0 top-0 border-r-0 border-b-0 rounded-tl-xl', -26, -26], ['right-0 top-0 border-l-0 border-b-0 rounded-tr-xl', 26, -26], ['left-0 bottom-0 border-r-0 border-t-0 rounded-bl-xl', -26, 26], ['right-0 bottom-0 border-l-0 border-t-0 rounded-br-xl', 26, 26]] as const).map(([c, ox, oy], i) =>
-              <motion.i key={c} className={`absolute size-9 border-[3px] border-peach ${c}`} style={{ filter: 'drop-shadow(0 0 6px #ffb59a88)' }}
+              <motion.i key={c} className={`absolute size-9 border-[3px] border-peach ${c}`} style={{ filter: 'drop-shadow(0 0 6px #ff7a3888)' }}
                 initial={reduce ? false : { x: ox, y: oy, opacity: 0 }} animate={{ x: 0, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 + i * 0.05 }} />)}
             {cam.state === 'live' && !reduce && <div className="absolute left-1/2 top-1/2"><div className="kai-radar" /><div className="kai-radar" style={{ animationDelay: '1.2s' }} /></div>}
           </div>
@@ -448,8 +448,8 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
             <div className="relative">
             <AnimatePresence>{burst > 0 && <motion.span key={burst} className="absolute -inset-3 rounded-full border-2 border-peach pointer-events-none" initial={{ scale: 0.8, opacity: 1 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />}</AnimatePresence>
             <motion.button whileTap={{ scale: 0.88 }} onClick={shoot} aria-label="Take photo" disabled={cam.state === 'starting'}
-              className="size-[78px] rounded-full grid place-items-center ring-4 ring-white/40 shadow-[0_0_30px_rgba(255,181,154,.5)] disabled:opacity-50" style={{ background: 'radial-gradient(circle,#fff 58%,#ffe3d6)' }}>
-              {cam.state === 'live' ? <span className="size-[62px] rounded-full border-2 border-[#2A1420]/15" /> : <Camera size={28} color="#2A1420" />}
+              className="size-[78px] rounded-full grid place-items-center ring-4 ring-white/40 shadow-[0_0_30px_rgba(255,122,56,.5)] disabled:opacity-50" style={{ background: 'radial-gradient(circle,#fff 58%,#ffe3cf)' }}>
+              {cam.state === 'live' ? <span className="size-[62px] rounded-full border-2 border-[#240b00]/15" /> : <Camera size={28} color="#240b00" />}
             </motion.button>
             </div>
             <button onClick={() => { setItems([]); setPhase('result'); setAdding(true) }} aria-label="Enter manually" className="size-12 rounded-full bg-black/50 border border-white/15 grid place-items-center text-[10px] font-bold">Type</button>
@@ -470,7 +470,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
           <motion.div key="scan" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="absolute inset-x-0 bottom-0 top-[58%] px-6 pt-4">
             <div className="text-center">
               <div className="label !text-ink-3 !text-[10px]">{phase === 'reveal' ? 'Total' : 'Counting…'}</div>
-              <div className="text-[46px] leading-none font-black tracking-[-0.04em] mt-1 text-peach" style={{ textShadow: '0 0 22px #ff8fa866' }}>
+              <div className="text-[46px] leading-none font-black tracking-[-0.04em] mt-1 text-peach" style={{ textShadow: '0 0 22px #ff5a4566' }}>
                 <ScanCounter final={phase === 'reveal' ? Math.round(tot.kcal) : null} /><span className="text-[16px] font-extrabold text-ink-2 ml-1">kcal</span>
               </div>
             </div>
@@ -489,7 +489,7 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
               })}
             </div>
             <div className="h-1.5 rounded-full bg-white/8 overflow-hidden mt-4">
-              <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#FFB59A,#C9B8FF)' }} initial={{ width: '4%' }}
+              <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#ff7a38,#eeedea)' }} initial={{ width: '4%' }}
                 animate={{ width: phase === 'reveal' ? '100%' : '88%' }} transition={{ duration: phase === 'reveal' ? 0.5 : 9, ease: phase === 'reveal' ? 'easeOut' : [0.1, 0.6, 0.3, 1] }} />
             </div>
           </motion.div>
@@ -515,14 +515,14 @@ function MealFlow({ initial, preset, t, onClose, onLogged }: { initial: MealEntr
               <BoostedKcal items={items} conf={conf} />
             </div>
             <div className="flex gap-2">
-              {([['Protein', tot.protein, (t?.protein ?? 130) / 4, '#9BE7C4'], ['Carbs', tot.carbs, (t?.carbs ?? 380) / 4, '#FFCF7A'], ['Fat', tot.fat, (t?.fat ?? 80) / 4, '#FF9ECF']] as const).map(([l, v, g, c], i) => (
+              {([['Protein', tot.protein, (t?.protein ?? 130) / 4, '#4bdc63'], ['Carbs', tot.carbs, (t?.carbs ?? 380) / 4, '#ffd27a'], ['Fat', tot.fat, (t?.fat ?? 80) / 4, '#ff9d7a']] as const).map(([l, v, g, c], i) => (
                 <MacroRing key={l} value={v} goal={g} color={c} label={l} delay={0.35 + i * 0.22} />
               ))}
             </div>
             {tot.kcal > 0 && (
               <motion.div key={b.score >= 6 ? 'good' : 'light'} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: boostedN ? 0.05 : 0.5 }}
                 className={`rounded-[18px] p-3 flex gap-3 items-center border ${b.score >= 6 ? 'border-success/40' : 'border-warning/40'}`}
-                style={{ background: b.score >= 6 ? 'linear-gradient(135deg,#9be7c426,#9be7c40a)' : 'linear-gradient(135deg,#ffcf7a26,#ffcf7a0a)' }}>
+                style={{ background: b.score >= 6 ? 'linear-gradient(135deg,#4bdc6326,#4bdc630a)' : 'linear-gradient(135deg,#ffd27a26,#ffd27a0a)' }}>
                 <LiquidOrb key={b.score} score={b.score} />
                 <div className="min-w-0"><b className={`text-sm ${b.score >= 6 ? 'text-success' : 'text-warning'}`}>{b.verdict}</b><div className="text-[11px] text-ink-2 leading-snug">{boostedN ? `${baseScore.toFixed(1)} → ${b.score.toFixed(1)} with ${boostedN} add-on${boostedN > 1 ? 's' : ''}.${b.score >= 8 ? ' Meal target met ✓' : ''}` : b.tip}</div></div>
               </motion.div>
@@ -662,7 +662,7 @@ function SleepView({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Sheet open={open} onClose={onClose} title="Sleep">
       <div className="space-y-3.5 pb-2">
         {!sleepAvailable() && (
-          <div className="rounded-2xl border border-[#8FB8FF]/35 bg-[#8FB8FF]/10 p-3.5 text-sm space-y-1">
+          <div className="rounded-2xl border border-[#8fa8ff]/35 bg-[#8fa8ff]/10 p-3.5 text-sm space-y-1">
             <div className="font-bold flex items-center gap-2"><Smartphone size={16} /> How sleep tracking works</div>
             <div className="text-xs text-ink-2 leading-relaxed">After 9 PM tap <b className="text-ink">Good night</b> on Today when you put the phone down. In the morning, the first time you open Kairo becomes your wake-up, and a quick check-in (times pre-filled, editable) saves the night with a score. If you forget the tap, Kairo uses your last use of the app after 9:30 PM.</div>
           </div>
@@ -675,7 +675,7 @@ function SleepView({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
         )}
         <div className="relative mx-auto w-fit">
-          <div className="absolute -inset-8 rounded-full anim-breathe" style={{ background: 'radial-gradient(circle,#8fb8ff40,transparent 65%)' }} />
+          <div className="absolute -inset-8 rounded-full anim-breathe" style={{ background: 'radial-gradient(circle,#8fa8ff40,transparent 65%)' }} />
           <ScoreRing value={r?.score ?? 0} size={200} big empty={!r} label={r ? `SLEEP SCORE · ${sleepLabel(r.score).toUpperCase()}` : 'NO DATA YET'} />
         </div>
         {r && (
@@ -689,8 +689,8 @@ function SleepView({ open, onClose }: { open: boolean; onClose: () => void }) {
             <div className="glass rounded-[20px] p-3.5">
               <b className="text-[13px]">How rested do you feel?</b>
               <div className="flex gap-1.5 mt-2">{RESTED.map(([e, l], i) => (
-                <motion.button key={l} whileTap={{ scale: 0.88 }} onClick={() => rate(i + 1)} className={`flex-1 rounded-[14px] py-2 border ${r.rested === i + 1 ? 'bg-[#8fb8ff]/18 border-[#8fb8ff]/60' : 'border-transparent'}`}>
-                  <div className="text-lg">{e}</div><div className={`text-[9px] font-bold ${r.rested === i + 1 ? 'text-[#8FB8FF]' : 'text-ink-3'}`}>{l}</div>
+                <motion.button key={l} whileTap={{ scale: 0.88 }} onClick={() => rate(i + 1)} className={`flex-1 rounded-[14px] py-2 border ${r.rested === i + 1 ? 'bg-[#8fa8ff]/18 border-[#8fa8ff]/60' : 'border-transparent'}`}>
+                  <div className="text-lg">{e}</div><div className={`text-[9px] font-bold ${r.rested === i + 1 ? 'text-[#8fa8ff]' : 'text-ink-3'}`}>{l}</div>
                 </motion.button>
               ))}</div>
             </div>
@@ -699,7 +699,7 @@ function SleepView({ open, onClose }: { open: boolean; onClose: () => void }) {
         {sleeps.length > 0 && (
           <div className="glass rounded-[20px] p-3.5">
             <b className="text-[13px]">Last 7 nights</b>
-            <div className="mt-2"><MiniBars data={week.map(d => ({ label: weekdayShort(d)[0], value: sleeps.find(x => x.date === d)?.asleepMin ?? 0, highlight: d === dateKey() }))} color="#8FB8FF" format={v => fmtDur(v)} /></div>
+            <div className="mt-2"><MiniBars data={week.map(d => ({ label: weekdayShort(d)[0], value: sleeps.find(x => x.date === d)?.asleepMin ?? 0, highlight: d === dateKey() }))} color="#8fa8ff" format={v => fmtDur(v)} /></div>
           </div>
         )}
         {sleepAvailable() && perm && <Pill className="w-full" onClick={recalc}><RefreshCw size={15} /> Re-check last night</Pill>}
@@ -726,11 +726,11 @@ function NightChart({ r }: { r: SleepRecord }) {
       <div className="flex items-end gap-[2px] h-20">
         {bars.map((t, i) => (
           <motion.i key={i} className="flex-1 rounded-t-[3px] origin-bottom" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.1 + i * 0.025, duration: 0.5 }}
-            style={{ height: t === 'used' ? '30%' : t === 'deep' ? '95%' : '70%', background: t === 'used' ? '#FFCF7A' : t === 'deep' ? '#6E8BEA' : '#8FB8FF' }} />
+            style={{ height: t === 'used' ? '30%' : t === 'deep' ? '95%' : '70%', background: t === 'used' ? '#ffd27a' : t === 'deep' ? '#6E8BEA' : '#8fa8ff' }} />
         ))}
       </div>
       <div className="flex justify-between text-[9.5px] text-ink-3 font-bold mt-1"><span>{fmtTime(start)}</span><span>{fmtTime(end)}</span></div>
-      <div className="flex gap-3 text-[10px] text-ink-2 font-semibold mt-2"><span><span className="text-[#6E8BEA]">■</span> Deep idle</span><span><span className="text-[#8FB8FF]">■</span> Idle</span><span><span className="text-warning">■</span> Phone used</span></div>
+      <div className="flex gap-3 text-[10px] text-ink-2 font-semibold mt-2"><span><span className="text-[#6E8BEA]">■</span> Deep idle</span><span><span className="text-[#8fa8ff]">■</span> Idle</span><span><span className="text-warning">■</span> Phone used</span></div>
     </div>
   )
 }

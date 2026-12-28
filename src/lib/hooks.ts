@@ -31,6 +31,13 @@ export function useDay(date: string, now: Date) {
   }, [date, today, minuteBucket, templates, overrides, extras, completions, settings.weekendDays, settings.overdueGraceMin])
 }
 
+/** True on laptop-sized screens, where Kairo shows the side menu and a wide dashboard. */
+export function useWide() {
+  const [w, setW] = useState(() => matchMedia('(min-width: 1024px)').matches)
+  useEffect(() => { const m = matchMedia('(min-width: 1024px)'), h = () => setW(m.matches); m.addEventListener('change', h); return () => m.removeEventListener('change', h) }, [])
+  return w
+}
+
 export function useReducedMotion() {
   const pref = useStore(s => s.settings.reducedMotion)
   const [sys, setSys] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)

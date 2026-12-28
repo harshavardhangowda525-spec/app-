@@ -129,7 +129,7 @@ export default function Timetable() {
       <AnimatePresence>
         {undo && (
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}
-            className="fixed z-50 left-1/2 -translate-x-1/2 bottom-[calc(max(14px,env(safe-area-inset-bottom))+78px)] w-[calc(100%-32px)] max-w-[440px] rounded-2xl bg-[#241c3e] border border-lavender/30 shadow-[0_12px_30px_rgba(0,0,0,.5)] px-4 py-3 flex items-center gap-3">
+            className="fixed z-50 left-1/2 -translate-x-1/2 bottom-[calc(max(14px,env(safe-area-inset-bottom))+78px)] w-[calc(100%-32px)] max-w-[440px] rounded-2xl bg-[#2a2827] border border-lavender/30 shadow-[0_12px_30px_rgba(0,0,0,.5)] px-4 py-3 flex items-center gap-3">
             <span className="flex-1 text-sm font-semibold truncate">Moved {undo.label}</span>
             <button onClick={() => { undo.restore(); setUndo(null) }} className="flex items-center gap-1.5 text-sm font-bold text-lavender"><Undo2 size={16} /> Undo</button>
           </motion.div>
@@ -159,7 +159,7 @@ function DragBlock({ b, conflict, locked, onDrop, onTap }: { b: ScheduleBlock & 
       className={`absolute left-14 right-2 rounded-xl px-2.5 py-1 flex items-start gap-2 overflow-hidden ${locked ? '' : 'cursor-grab active:cursor-grabbing touch-none ring-1 ring-lavender/25'} select-none ${status === 'done' ? 'opacity-55' : ''}`}
       title={b.title}
     >
-      <div className="absolute inset-0 rounded-xl" style={{ background: `${CATEGORY_COLOR[b.category]}1c`, border: `1px solid ${conflict ? '#FFCF7A' : `${CATEGORY_COLOR[b.category]}44`}` }} />
+      <div className="absolute inset-0 rounded-xl" style={{ background: `${CATEGORY_COLOR[b.category]}1c`, border: `1px solid ${conflict ? '#ffd27a' : `${CATEGORY_COLOR[b.category]}44`}` }} />
       <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: CATEGORY_COLOR[b.category] }} />
       <CatIcon c={b.category} size={13} className="relative mt-[3px] shrink-0" />
       <div className="relative min-w-0 flex-1 leading-tight">

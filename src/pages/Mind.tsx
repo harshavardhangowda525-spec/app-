@@ -40,14 +40,14 @@ export function Manifestations() {
               <x.icon size={18} className={done ? 'text-lavender' : 'text-ink-2'} />
               <div className="text-sm font-bold mt-1.5">{x.l}</div>
               <div className="text-[11px] text-ink-3">{x.t}</div>
-              {done && <span className="absolute top-2.5 right-2.5 size-5 rounded-full bg-lavender grid place-items-center"><Check size={12} strokeWidth={3} color="#1B1430" /></span>}
+              {done && <span className="absolute top-2.5 right-2.5 size-5 rounded-full bg-lavender grid place-items-center"><Check size={12} strokeWidth={3} color="#191818" /></span>}
             </motion.button>
           )
         })}
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={slot} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="rounded-[24px] p-4 space-y-3" style={{ background: 'linear-gradient(170deg,#221a3d,#13111f)', border: '1px solid rgb(201 184 255 / .2)' }}>
+          className="rounded-[24px] p-4 space-y-3" style={{ background: 'linear-gradient(170deg,#282625,#191716)', border: '1px solid rgb(238 237 234 / .2)' }}>
           <Field label="Affirmations"><textarea rows={4} className="field" placeholder="I am disciplined. I build every day…" value={cur.affirmations} onChange={e => upd({ affirmations: e.target.value })} /></Field>
           <Field label="Goals I'm calling in"><textarea rows={3} className="field" value={cur.goals} onChange={e => upd({ goals: e.target.value })} /></Field>
           <Field label="Private reflection"><textarea rows={3} className="field" value={cur.journal} onChange={e => upd({ journal: e.target.value })} /></Field>

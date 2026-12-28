@@ -1,12 +1,13 @@
 import { LayoutGroup, motion } from 'framer-motion'
-import { CalendarClock, CalendarDays, Check, ChevronLeft, Moon, Pencil, Plus, Timer } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { ActiveCard, TaskRow } from '../components/Tasks'
+import { CalendarPanel, QuickAdd, TimelinePanel, TodayPanel, TopBar, WeekPanel } from '../components/HomePanels'
+import { Greeting } from '../components/Greeting'
+import { CalendarClock, CalendarDays, Moon, Pencil, Plus, Timer } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AddTaskSheet, TaskSheet } from '../components/TaskSheets'
-import { Field, Pill, Ring, Section, Sheet, spring } from '../components/ui'
-import { useDay, useNow } from '../lib/hooks'
+import { Field, Pill, Section, Sheet } from '../components/ui'
+import { useDay, useNow, useWide } from '../lib/hooks'
 import { focusInstance } from '../lib/schedule'
-import { addDays, dateKey, fmtDur, greeting, pad, prettyDate, weekdayLong, weekdayShort, weekOf } from '../lib/time'
+import { dateKey, fmtDur, prettyDate } from '../lib/time'
 import type { ActivityInstance } from '../lib/types'
 import { useNav } from '../store/nav'
 import { useStore } from '../store/useStore'
@@ -15,25 +16,21 @@ import { InstallBanner } from '../components/InstallBanner'
 import { GoodNightCard, MorningCheckIn } from '../components/SleepWeb'
 import { FollowUpsToday, OutreachTarget } from '../components/BusinessPlus'
 import { DeadlinesCard, EnergySwapCard, LateBanner, MorningBriefing, ReplanSheet, ShutdownCard } from '../components/DayFlow'
-import { VoiceButton } from '../components/VoiceCapture'
 import { DayOrbCard, WeeklyStoryCard } from '../components/LifePlus'
 import { useDeepLink } from '../store/deeplink'
-import { useEffect } from 'react'
 
 export default function Today() {
   const now = useNow(15000)
   const today = dateKey(now)
   const [date, setDate] = useState(today)
-  const { items, stats } = useDay(date, now)
+  const { items } = useDay(date, now)
   const complete = useStore(s => s.complete)
   const blockStarts = useStore(s => s.blockStarts)
   const markStart = useStore(s => s.markStart)
   const skip = useStore(s => s.skip)
-  const name = useStore(s => s.settings.name)
   const { openFocus, open } = useNav()
   const [sheetItem, setSheetItem] = useState<ActivityInstance | null>(null)
   const [adding, setAdding] = useState(false)
-  const [showAll, setShowAll] = useState(false)
   const [editPr, setEditPr] = useState(false)
   const [replan, setReplan] = useState(false)
   const dl = useDeepLink()
@@ -46,97 +43,42 @@ export default function Today() {
   const isToday = date === today
   const focus = isToday ? focusInstance(items) : undefined
   const overdue = items.filter(i => i.status === 'overdue')
-  const upcoming = items.filter(i => (i.status === 'upcoming' || i.status === 'active') && i.key !== focus?.key)
-  const closed = items.filter(i => i.status === 'done' || i.status === 'skipped' || i.status === 'moved')
-  const week = weekOf(date)
+  const left = items.filter(i => i.status === 'upcoming' || i.status === 'active').length
+  const desk = useWide()
+  const top = useRef<HTMLDivElement>(null)
+  const taskKey = useNav(n => n.taskKey)
+  useEffect(() => {
+    if (!taskKey) return
+    const i = items.find(x => x.key === taskKey)
+    if (i) setSheetItem(i)
+    useNav.getState().openTask(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskKey])
 
   const doComplete = (i: ActivityInstance) => complete(i)
   const startFocus = (i: ActivityInstance) =>
     openFocus({ label: i.title, category: i.category, minutes: i.focusMinutes ?? Math.max(15, Math.min(120, i.endMin - i.startMin)), instanceKey: i.key })
 
-  const timeStr = `${now.getHours() % 12 || 12}:${pad(now.getMinutes())} ${now.getHours() >= 12 ? 'PM' : 'AM'}`
   const endOfDay = isToday && !focus
+
+  const charts = (
+      <div className="grid gap-9 xl:grid-cols-12 pt-5">
+        <div className="xl:col-span-5 min-w-0 grid"><WeekPanel today={today} /></div>
+        <div className="xl:col-span-7 min-w-0 grid"><TimelinePanel items={items} now={now} isToday={isToday} onOpen={setSheetItem} /></div>
+      </div>
+  )
 
   return (
     <div className="space-y-4">
-      {/* Top navigation */}
-      <div className="flex items-center gap-2.5 pt-2">
-        <motion.button whileTap={{ scale: 0.9 }} aria-label="Previous week" onClick={() => setDate(addDays(date, -7))}
-          className="glass grid place-items-center size-9 rounded-full shrink-0"><ChevronLeft size={16} /></motion.button>
-        <div className="flex-1 flex justify-between">
-          {week.map(d => {
-            const sel = d === date
-            return (
-              <motion.button key={d} whileTap={{ scale: 0.92 }} onClick={() => setDate(d)}
-                className="relative w-9 h-12 rounded-[14px] flex flex-col items-center justify-center gap-0.5">
-                {sel && <motion.span layoutId="day-sel" transition={spring} className="absolute inset-0 rounded-[14px] glass-strong !border-white/35" />}
-                <span className={`relative text-[10px] font-medium ${sel ? 'text-peach' : 'text-ink-3'}`}>{weekdayShort(d)[0]}</span>
-                <span className={`relative text-sm ${sel ? 'font-bold' : 'font-semibold text-ink-2'}`}>{Number(d.slice(8))}</span>
-                {d === today && <span className={`relative size-1 rounded-full ${sel ? 'bg-peach' : 'bg-ink-3'}`} />}
-              </motion.button>
-            )
-          })}
-        </div>
+      {!desk && <TopBar showBrand />}
+      {!desk && <div className="pt-1 pb-[112px]"><Greeting now={now} /></div>}
+      <div ref={top} className="grid gap-9 xl:grid-cols-3 scroll-mt-40">
+        <div className="xl:col-span-2 min-w-0 grid"><TodayPanel date={date} today={today} items={items} now={now} left={left} startedAt={blockStarts} onDone={doComplete} onOpen={setSheetItem}
+          onStart={i => markStart(i.key)} onSkip={skip} onFocus={startFocus} onToday={() => setDate(today)} /></div>
+        <CalendarPanel date={date} today={today} onPick={d => { setDate(d); if (!desk) window.scrollTo({ top: Math.max(0, (top.current?.getBoundingClientRect().top ?? 0) + scrollY - 130), behavior: 'smooth' }) }} />
       </div>
-
-      {/* Header */}
-      <div className="flex items-end justify-between">
-        <div>
-          <div className="text-[11px] font-semibold tracking-[.08em] uppercase text-ink-3">
-            {weekdayLong(date)} · {prettyDate(date)}{isToday ? ` · ${timeStr}` : ''}
-          </div>
-          <h1 className="text-[24px] font-bold tracking-tight">{isToday ? `${greeting(now)}${name ? `, ${name}` : ''}` : date < today ? 'Looking back' : 'Planning ahead'}</h1>
-        </div>
-        {!isToday ? <Pill onClick={() => setDate(today)} className="h-8 text-xs">Today</Pill> : <VoiceButton />}
-      </div>
-
-      {/* Progress */}
-      <div className="glass rounded-[22px] px-4 py-3.5 flex items-center gap-3.5">
-        <Ring pct={stats.pct}><Check size={16} strokeWidth={2.6} className="text-peach" /></Ring>
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="flex items-baseline justify-between">
-            <div>
-              <div className="text-sm font-bold">{stats.done} of {stats.eligible} done</div>
-              <div className="text-[11px] font-medium text-ink-3">
-                {stats.skipped} skipped · {stats.overdue} overdue{stats.rescheduled ? ` · ${stats.rescheduled} moved` : ''}
-              </div>
-            </div>
-            <motion.div key={stats.pct} initial={{ scale: 1.25, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} transition={spring}
-              className="text-[22px] font-extrabold tracking-tight text-peach">{stats.pct}%</motion.div>
-          </div>
-          <div className="h-1 rounded-full bg-white/8 overflow-hidden">
-            <motion.div className="h-full rounded-full peach-grad" initial={false} animate={{ width: `${stats.pct}%` }} transition={spring} />
-          </div>
-        </div>
-      </div>
-
-      {isToday && <LateBanner items={items} now={now} />}
-      {isToday && <WeeklyStoryCard />}
-      {isToday && <DayOrbCard />}
-      {isToday && <MorningBriefing />}
-      {isToday && <MorningCheckIn />}
-      {isToday && <ShutdownCard items={items} />}
-      {isToday && <GoodNightCard />}
-      {isToday && <InstallBanner />}
-
-      <Priorities date={date} editing={editPr} setEditing={setEditPr} />
-      {isToday && <EnergySwapCard items={items} now={now} />}
-      {isToday && <DeadlinesCard />}
-      {isToday && <OutreachTarget />}
-      {isToday && <FollowUpsToday />}
-
-      <LayoutGroup>
-        {/* Now */}
-        {focus && (
-          <Section title={focus.status === 'active' ? 'Now' : 'Up next'} right={<button onClick={() => open('timetable')} className="text-xs font-semibold text-lavender">Full timetable</button>}>
-              <ActiveCard key={focus.key} item={focus} now={now} startedAt={blockStarts[focus.key]} onStart={() => markStart(focus.key)}
-                onDone={() => doComplete(focus)} onSkip={() => skip(focus)} onMore={() => setSheetItem(focus)}
-                onFocus={focus.end ? () => startFocus(focus) : undefined} />
-          </Section>
-        )}
-
-        {endOfDay && <EndOfDay date={date} />}
-
+      {desk && charts}
+      <div className="desk-pair space-y-4 pt-5">
         {/* Missed */}
         {overdue.length > 0 && (
           <Section title={`Missed · ${overdue.length}`}>
@@ -160,21 +102,28 @@ export default function Today() {
           </Section>
         )}
 
-        {/* Upcoming */}
-        {upcoming.length > 0 && (
-          <Section title={isToday ? 'Later today' : 'Schedule'} right={upcoming.length > 3 ? (
-            <button onClick={() => setShowAll(v => !v)} className="text-xs font-semibold text-lavender">{showAll ? 'Show less' : `${upcoming.length - 3} more`}</button>) : undefined}>
-            <div className="space-y-2">
-              {(showAll || !isToday ? upcoming : upcoming.slice(0, 3)).map(i => <TaskRow key={i.key} item={i} onClick={() => setSheetItem(i)} />)}
-            </div>
-          </Section>
-        )}
+      {isToday && <LateBanner items={items} now={now} />}
+      {isToday && <WeeklyStoryCard />}
+      {isToday && <DayOrbCard />}
+      {isToday && <MorningBriefing />}
+      {isToday && <MorningCheckIn />}
+      {isToday && <ShutdownCard items={items} />}
+      {isToday && <GoodNightCard />}
+      {isToday && <InstallBanner />}
 
-        {closed.length > 0 && (
-          <Section title={`Completed & skipped · ${closed.length}`}>
-            <div className="space-y-2">{closed.map(i => <TaskRow key={i.key} item={i} onClick={() => setSheetItem(i)} />)}</div>
-          </Section>
-        )}
+      <Priorities date={date} editing={editPr} setEditing={setEditPr} />
+      {isToday && <EnergySwapCard items={items} now={now} />}
+      {isToday && <DeadlinesCard />}
+      {isToday && <OutreachTarget />}
+      {isToday && <FollowUpsToday />}
+
+      </div>
+      {!desk && charts}
+      {!desk && <div className="pt-5"><QuickAdd /></div>}
+
+      <LayoutGroup>
+        {endOfDay && <EndOfDay date={date} />}
+
       </LayoutGroup>
 
       {/* Quick actions */}
@@ -242,7 +191,7 @@ function EndOfDay({ date }: { date: string }) {
   const s = useMemo(() => dailySummary(data, date), [data, date])
   return (
     <Section title="Daily summary">
-      <div className="rounded-[24px] p-4 space-y-3" style={{ background: 'linear-gradient(160deg,#241a40,#14112a)', border: '1px solid rgb(201 184 255 / .25)' }}>
+      <div className="rounded-[24px] p-4 space-y-3" style={{ background: 'linear-gradient(160deg,#2a2827,#1c1a19)', border: '1px solid rgb(238 237 234 / .25)' }}>
         <div className="flex items-center gap-2 text-lavender text-sm font-bold"><Moon size={16} /> Day wrapped</div>
         <div className="grid grid-cols-3 gap-2 text-center">
           {[[`${s.stats.done}`, 'completed'], [`${s.missed.length}`, 'missed/skipped'], [fmtDur(s.focusMin), 'focus']].map(([v, l]) => (

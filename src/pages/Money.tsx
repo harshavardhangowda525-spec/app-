@@ -29,8 +29,8 @@ export default function Money() {
         <button onClick={() => shift(1)} className="glass h-8 px-3 rounded-full text-xs font-bold">›</button>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Stat label="Spent" value={inr(spent)} sub={`${inMonth.length} entries`} accent="#FFB59A" />
-        <Stat label="Monthly budget" value={t2.monthlyBudget ? inr(t2.monthlyBudget) : '—'} sub={t2.monthlyBudget ? `${inr(Math.max(0, t2.monthlyBudget - spent))} left` : 'tap below to set'} accent="#9BE7C4" />
+        <Stat label="Spent" value={inr(spent)} sub={`${inMonth.length} entries`} accent="#ff7a38" />
+        <Stat label="Monthly budget" value={t2.monthlyBudget ? inr(t2.monthlyBudget) : '—'} sub={t2.monthlyBudget ? `${inr(Math.max(0, t2.monthlyBudget - spent))} left` : 'tap below to set'} accent="#4bdc63" />
       </div>
       {t2.monthlyBudget ? <Bar pct={(spent / t2.monthlyBudget) * 100} grad={spent > t2.monthlyBudget ? 'bg-danger' : 'peach-grad'} /> : null}
       <Card className="space-y-2">

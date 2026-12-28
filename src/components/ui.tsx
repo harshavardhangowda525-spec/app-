@@ -17,9 +17,9 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   Reflection: NotebookPen, Recovery: Moon, Other: Circle,
 }
 export const CATEGORY_COLOR: Record<Category, string> = {
-  Personal: '#9FD8FF', Reading: '#FFCF7A', Mindset: '#C9B8FF', Education: '#FFB59A', Trading: '#9BE7C4',
-  Fitness: '#FF8FA8', Development: '#8FB8FF', Research: '#B7E07A', Business: '#FFB59A', Content: '#FF9ECF',
-  Reflection: '#C9B8FF', Recovery: '#8E8CFF', Other: '#9A98AE',
+  Personal: '#9fc4ff', Reading: '#ffd27a', Mindset: '#eeedea', Education: '#ff7a38', Trading: '#4bdc63',
+  Fitness: '#ff5a45', Development: '#8fa8ff', Research: '#B7E07A', Business: '#ff7a38', Content: '#ff9d7a',
+  Reflection: '#eeedea', Recovery: '#8fa8ff', Other: '#b0aca7',
 }
 export const CATEGORIES = Object.keys(CATEGORY_ICON) as Category[]
 
@@ -33,7 +33,7 @@ export function Pill({ children, onClick, variant = 'glass', className = '', dis
   className?: string; disabled?: boolean; type?: 'button' | 'submit'
 }) {
   const v = {
-    white: 'bg-white text-on-peach shadow-[0_8px_20px_rgba(107,31,51,0.28)]',
+    white: 'bg-white text-on-peach shadow-[0_8px_20px_rgba(0,0,0,0.28)]',
     glass: 'glass text-ink',
     lavender: 'bg-lavender text-purple-deep',
     peach: 'peach-grad text-on-peach',
@@ -58,15 +58,23 @@ export function IconBtn({ children, onClick, label, className = '' }: { children
 export function ScreenHeader({ title, kicker, right, back }: { title: string; kicker?: string; right?: ReactNode; back?: boolean }) {
   const goBack = useNav(s => s.back)
   return (
-    <div className="flex items-center gap-3 pt-2 pb-1">
+    <div className="page-head">
+    <div className="flex items-center gap-3 pt-2 lg:pb-3">
       {back && <IconBtn label="Back" onClick={goBack}><ChevronLeft size={18} /></IconBtn>}
       <div className="flex-1 min-w-0">
-        {kicker && <div className="label !text-ink-3">{kicker}</div>}
+        {kicker && <div className="text-[13px] text-ink-2">{kicker}</div>}
         <h1 className="text-[24px] font-bold tracking-tight leading-tight truncate">{title}</h1>
       </div>
       {right}
     </div>
+    <SnowLedge />
+    </div>
   )
+}
+
+/** Where the snowman stands on phones, clear of every control. On laptops he lives on Quick add instead. */
+export function SnowLedge() {
+  return <div data-snow={14} data-hero="ledge" data-bank="ledge" aria-hidden className="lg:hidden glass h-3 rounded-full mt-[74px]" />
 }
 
 export function Section({ title, right, children, className = '' }: { title: string; right?: ReactNode; children: ReactNode; className?: string }) {
@@ -173,7 +181,7 @@ export function Counter({ label, value, onInc, onDec }: { label: string; value: 
 }
 
 /** Minimal bar chart (SVG) — values from real records only. */
-export function MiniBars({ data, height = 96, color = '#FFB59A', format = (v: number) => String(v) }: {
+export function MiniBars({ data, height = 96, color = '#ff7a38', format = (v: number) => String(v) }: {
   data: { label: string; value: number; highlight?: boolean }[]; height?: number; color?: string; format?: (v: number) => string
 }) {
   const max = Math.max(1, ...data.map(d => d.value))
@@ -183,9 +191,9 @@ export function MiniBars({ data, height = 96, color = '#FFB59A', format = (v: nu
         <div key={i} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
           <div className="text-[10px] font-semibold text-ink-3 h-3">{d.value ? format(d.value) : ''}</div>
           <div className="w-full flex-1 flex items-end">
-            <motion.div className="w-full rounded-md" initial={{ height: 0 }} animate={{ height: `${Math.max(d.value ? 6 : 2, (d.value / max) * 100)}%` }}
+            <motion.div className={`w-full rounded-[10px_8px_6px_6px] ${d.value ? 'snowfill' : ''}`} initial={{ height: 0 }} animate={{ height: `${Math.max(d.value ? 6 : 2, (d.value / max) * 100)}%` }}
               transition={{ ...softSpring, delay: i * 0.03 }}
-              style={{ background: d.value ? (d.highlight ? color : `${color}99`) : 'rgb(255 255 255 / 0.08)' }} />
+              style={d.value ? { boxShadow: d.highlight ? `inset 0 3px 0 ${color}` : undefined } : { background: 'rgb(255 255 255 / 0.08)' }} />
           </div>
           <div className={`text-[10px] font-bold ${d.highlight ? 'text-ink' : 'text-ink-3'}`}>{d.label}</div>
         </div>
@@ -194,7 +202,7 @@ export function MiniBars({ data, height = 96, color = '#FFB59A', format = (v: nu
   )
 }
 
-export function Ring({ pct, size = 44, stroke = 4, children, color = '#FFB59A' }: { pct: number; size?: number; stroke?: number; children?: ReactNode; color?: string }) {
+export function Ring({ pct, size = 44, stroke = 4, children, color = '#ff7a38' }: { pct: number; size?: number; stroke?: number; children?: ReactNode; color?: string }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>

@@ -28,7 +28,7 @@ export default function Workouts() {
       {draft && (
         <motion.button initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} onClick={() => setFlow({ resume: draft })}
           className="w-full glass-strong !border-peach/40 rounded-[20px] p-3 flex items-center gap-3 text-left">
-          <span className="size-10 rounded-full grid place-items-center text-lg" style={{ background: 'linear-gradient(135deg,#FFC79E,#EE789E)' }}>🏋️</span>
+          <span className="size-10 rounded-full grid place-items-center text-lg" style={{ background: 'linear-gradient(135deg,#ff8a44,#e0432a)' }}>🏋️</span>
           <div className="flex-1 min-w-0"><b className="text-sm">Resume session</b><div className="text-[11px] text-ink-2 truncate">{draft.picked.length} exercises · {draft.picked.reduce((a, p) => a + p.sets.filter(x => x.done).length, 0)} sets done</div></div>
           <span className="text-xs font-extrabold text-peach">Continue →</span>
         </motion.button>
@@ -57,7 +57,7 @@ export default function Workouts() {
               return (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1">
                   <span className="text-[9px] text-ink-3">{h.e1rm}</span>
-                  <motion.div className="w-full rounded-t-md" style={{ background: i === arr.length - 1 ? '#FFB59A' : '#FFB59A88' }} initial={{ height: 0 }} animate={{ height: `${((h.e1rm - min) / (max - min || 1)) * 60 + 8}px` }} transition={{ delay: i * 0.03 }} />
+                  <motion.div className="w-full rounded-t-md" style={{ background: i === arr.length - 1 ? '#ff7a38' : '#ff7a3888' }} initial={{ height: 0 }} animate={{ height: `${((h.e1rm - min) / (max - min || 1)) * 60 + 8}px` }} transition={{ delay: i * 0.03 }} />
                   <span className="text-[9px] text-ink-3">{h.date.slice(8)}</span>
                 </div>
               )
@@ -72,7 +72,7 @@ export default function Workouts() {
             <Card key={w.id} onClick={() => setEdit(w)} className="space-y-1">
               <div className="flex justify-between items-center gap-2"><b className="text-sm">{w.title || 'Workout'}</b>
                 <div className="flex items-center gap-2">
-                  <div className="flex -space-x-2">{w.exercises.map(e => libFor(e)?.id).filter(Boolean).slice(0, 3).map(id => <img key={id} src={exImg(id!, 1)} alt="" loading="lazy" className="size-6 rounded-full object-cover border-2 border-[#141424]" />)}</div>
+                  <div className="flex -space-x-2">{w.exercises.map(e => libFor(e)?.id).filter(Boolean).slice(0, 3).map(id => <img key={id} src={exImg(id!, 1)} alt="" loading="lazy" className="size-6 rounded-full object-cover border-2 border-[#1c1a19]" />)}</div>
                   <span className="text-xs text-ink-3">{prettyDate(w.date)}{w.durationMin ? ` · ${w.durationMin}m` : ''}</span>
                 </div></div>
               <div className="text-[11px] text-ink-2">{w.exercises.map(e => `${e.name} ${e.sets.length}×`).join(' · ')}</div>

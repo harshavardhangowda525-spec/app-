@@ -16,7 +16,7 @@ export function InstallBanner() {
         {show && (
           <motion.div layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} transition={spring}
             className="relative overflow-hidden rounded-[22px] p-3.5 flex items-center gap-3"
-            style={{ background: 'linear-gradient(135deg,#2B1F4D,#1A1430)', border: '1px solid rgb(201 184 255 / .3)' }}>
+            style={{ background: 'linear-gradient(135deg,#312f2e,#201e1d)', border: '1px solid rgb(238 237 234 / .3)' }}>
             <img src="/icon-192.png" alt="" className="size-11 rounded-[12px] shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold">Install Kairo</div>

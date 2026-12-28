@@ -72,12 +72,12 @@ export default function Insights() {
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
-        <Stat label="Focus time" value={fmtDur(m.focus)} sub="all focus sessions" accent="#FFB59A" />
-        <Stat label="Development" value={fmtDur(m.dev)} sub="focus on dev blocks" accent="#8FB8FF" />
-        <Stat label="Study consistency" value={`${m.studyDays}/${days.filter(d => d <= today && !data.settings.weekendDays.includes(parseKey(d).getDay())).length || 5}`} sub="study days" accent="#FFCF7A" />
-        <Stat label="Gym attendance" value={`${m.gymDays} days`} sub="gym blocks done" accent="#FF8FA8" />
-        <Stat label="Reading sessions" value={m.reading} sub="logged + scheduled done" accent="#C9B8FF" />
-        <Stat label="Outreach" value={m.biz.calls + m.biz.dms} sub={`${m.biz.calls} calls · ${m.biz.dms} DMs`} accent="#9BE7C4" />
+        <Stat label="Focus time" value={fmtDur(m.focus)} sub="all focus sessions" accent="#ff7a38" />
+        <Stat label="Development" value={fmtDur(m.dev)} sub="focus on dev blocks" accent="#8fa8ff" />
+        <Stat label="Study consistency" value={`${m.studyDays}/${days.filter(d => d <= today && !data.settings.weekendDays.includes(parseKey(d).getDay())).length || 5}`} sub="study days" accent="#ffd27a" />
+        <Stat label="Gym attendance" value={`${m.gymDays} days`} sub="gym blocks done" accent="#ff5a45" />
+        <Stat label="Reading sessions" value={m.reading} sub="logged + scheduled done" accent="#eeedea" />
+        <Stat label="Outreach" value={m.biz.calls + m.biz.dms} sub={`${m.biz.calls} calls · ${m.biz.dms} DMs`} accent="#4bdc63" />
       </div>
 
       <Section title="Habit streaks">
@@ -93,7 +93,7 @@ export default function Insights() {
       </Section>
 
       <Section title="Focus minutes · last 7 days">
-        <Card><MiniBars data={lastNDays(7).map(d => ({ label: weekdayShort(d)[0], value: focusMinutes(data, d), highlight: d === today }))} color="#C9B8FF" format={v => fmtDur(v)} /></Card>
+        <Card><MiniBars data={lastNDays(7).map(d => ({ label: weekdayShort(d)[0], value: focusMinutes(data, d), highlight: d === today }))} color="#eeedea" format={v => fmtDur(v)} /></Card>
       </Section>
 
       <Section title={`Yesterday · ${prettyDate(addDays(today, -1))}`}>

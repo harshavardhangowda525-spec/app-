@@ -26,7 +26,7 @@ export function OutreachTarget() {
       if (c >= 0 && d >= 0) update({ outreachCalls: Math.round(c), outreachDms: Math.round(d) })
     }}>Edit</button>}>
       <div className="glass rounded-[22px] p-4 flex items-center gap-4">
-        {([['calls', 'Calls', day.calls, t2.outreachCalls, '#FFB59A'], ['dms', 'DMs', day.dms, t2.outreachDms, '#C9B8FF']] as const).map(([k, l, v, goal, c]) => (
+        {([['calls', 'Calls', day.calls, t2.outreachCalls, '#ff7a38'], ['dms', 'DMs', day.dms, t2.outreachDms, '#eeedea']] as const).map(([k, l, v, goal, c]) => (
           <div key={k} className="flex flex-col items-center gap-1">
             <Ring pct={goal ? (v / goal) * 100 : 0} size={58} stroke={5} color={c}><span className="text-sm font-extrabold">{v}</span></Ring>
             <span className="text-[10px] text-ink-3 font-semibold">{l} / {goal}</span>

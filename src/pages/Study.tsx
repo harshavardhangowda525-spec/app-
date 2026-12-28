@@ -28,8 +28,8 @@ export default function Study() {
       <ScreenHeader back kicker="NIOS · 6:15–7:15 AM daily" title="Study Tracker" />
       <div className="grid grid-cols-3 gap-2">
         <Stat label="This week" value={fmtDur(weekMin)} />
-        <Stat label="Today" value={fmtDur(minutesOn(today))} accent="#FFB59A" />
-        <Stat label="Avg score" value={avg} sub="out of 10" accent="#C9B8FF" />
+        <Stat label="Today" value={fmtDur(minutesOn(today))} accent="#ff7a38" />
+        <Stat label="Avg score" value={avg} sub="out of 10" accent="#eeedea" />
       </div>
       <ExamAndRevisions />
       <div className="flex gap-2">
@@ -111,7 +111,7 @@ function SubjectSheet({ subject, onClose }: { subject: StudySubject | null; onCl
         {live.chapters.map(c => (
           <div key={c.id} className="glass rounded-xl px-3 py-2.5 flex items-center gap-2.5">
             <button onClick={() => upd(live.chapters.map(x => (x.id === c.id ? { ...x, done: !x.done, doneAt: !x.done ? Date.now() : undefined, revisedAt: !x.done ? [] : x.revisedAt } : x)))}
-              className={`size-5 rounded-md grid place-items-center border ${c.done ? 'bg-lavender border-lavender' : 'border-white/25'}`}>{c.done && <Check size={12} strokeWidth={3} color="#1B1430" />}</button>
+              className={`size-5 rounded-md grid place-items-center border ${c.done ? 'bg-lavender border-lavender' : 'border-white/25'}`}>{c.done && <Check size={12} strokeWidth={3} color="#191818" />}</button>
             <span className={`flex-1 text-sm ${c.done ? 'text-ink-2' : ''}`}>{c.name}</span>
             <button onClick={() => upd(live.chapters.map(x => (x.id === c.id ? { ...x, revisions: x.revisions + 1, revisedAt: [...(x.revisedAt ?? []), Date.now()] } : x)))} className="flex items-center gap-1 text-xs font-bold text-peach glass rounded-full px-2 h-7">
               <RotateCw size={12} /> {c.revisions}
@@ -206,7 +206,7 @@ function ExamAndRevisions() {
   }
   return (
     <div className="space-y-2">
-      <div className="rounded-[22px] p-4 flex items-center gap-4" style={{ background: 'linear-gradient(140deg,#3a2733,#1a1224)', border: '1px solid rgb(255 181 154 / .25)' }}>
+      <div className="rounded-[22px] p-4 flex items-center gap-4" style={{ background: 'linear-gradient(140deg,#3a2a24,#1d1b1a)', border: '1px solid rgb(255 122 56 / .25)' }}>
         <div className="text-center shrink-0 w-20">
           <div className="text-3xl font-extrabold text-peach">{daysLeft === null ? '—' : Math.max(0, daysLeft)}</div>
           <div className="text-[10px] font-bold text-ink-3">DAYS TO EXAM</div>

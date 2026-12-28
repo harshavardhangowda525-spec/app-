@@ -18,8 +18,8 @@ export function GoodNightCard() {
   if (!isBedtimeWindow()) return null
   return (
     <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-[22px] p-4 flex items-center gap-3"
-      style={{ background: 'linear-gradient(140deg,#232a55,#151230)', border: '1px solid rgb(143 184 255 / .3)' }}>
-      <div className="size-11 rounded-2xl grid place-items-center bg-[#8fb8ff]/15 shrink-0"><Moon size={20} className="text-[#8FB8FF]" /></div>
+      style={{ background: 'linear-gradient(140deg,#353332,#1e1c1b)', border: '1px solid rgb(143 168 255 / .3)' }}>
+      <div className="size-11 rounded-2xl grid place-items-center bg-[#8fa8ff]/15 shrink-0"><Moon size={20} className="text-[#8fa8ff]" /></div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-bold">{tapped ? `Sleep started ${fmt(tapped)}` : 'Heading to bed?'}</div>
         <div className="text-[11px] text-ink-2 leading-snug">{tapped ? 'Open Kairo when you wake up — it logs your wake-up time.' : 'Tap before you put the phone down so Kairo knows your exact bedtime.'}</div>
@@ -60,7 +60,7 @@ export function MorningCheckIn() {
     <AnimatePresence>
       {!done ? (
         <motion.div key="ci" layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}
-          className="rounded-[22px] p-4 space-y-3" style={{ background: 'linear-gradient(140deg,#2b3361,#191433)', border: '1px solid rgb(143 184 255 / .3)' }}>
+          className="rounded-[22px] p-4 space-y-3" style={{ background: 'linear-gradient(140deg,#3f3d3c,#211f1e)', border: '1px solid rgb(143 168 255 / .3)' }}>
           <div className="flex items-center gap-2"><Sun size={16} className="text-warning" /><b className="text-sm">Good morning — how did you sleep?</b></div>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[10px] font-bold text-ink-2 uppercase tracking-wide">Slept at {est.bed?.how === 'tap' ? '· Good-night tap' : est.bed ? '· last Kairo use' : ''}
@@ -72,14 +72,14 @@ export function MorningCheckIn() {
           {valid && <div className="text-xs text-ink-2">≈ <b className="text-ink">{fmtDur(asleep)}</b> asleep · goal {fmtDur(goal)}</div>}
           <div className="flex gap-1.5">{RESTED.map(([e, l], i) => (
             <motion.button key={l} whileTap={{ scale: 0.88 }} transition={spring} onClick={() => setRested(i + 1)}
-              className={`flex-1 rounded-[14px] py-1.5 border ${rested === i + 1 ? 'bg-[#8fb8ff]/18 border-[#8fb8ff]/60' : 'border-transparent'}`}>
-              <div className="text-lg">{e}</div><div className={`text-[9px] font-bold ${rested === i + 1 ? 'text-[#8FB8FF]' : 'text-ink-3'}`}>{l}</div>
+              className={`flex-1 rounded-[14px] py-1.5 border ${rested === i + 1 ? 'bg-[#8fa8ff]/18 border-[#8fa8ff]/60' : 'border-transparent'}`}>
+              <div className="text-lg">{e}</div><div className={`text-[9px] font-bold ${rested === i + 1 ? 'text-[#8fa8ff]' : 'text-ink-3'}`}>{l}</div>
             </motion.button>
           ))}</div>
           <Pill variant="lavender" className="w-full h-10" disabled={!valid} onClick={submit}>Save last night</Pill>
         </motion.div>
       ) : (
-        <motion.div key="ok" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="rounded-[22px] p-3 text-center text-sm font-semibold text-[#8FB8FF] bg-[#8fb8ff]/10 border border-[#8fb8ff]/25">
+        <motion.div key="ok" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="rounded-[22px] p-3 text-center text-sm font-semibold text-[#8fa8ff] bg-[#8fa8ff]/10 border border-[#8fa8ff]/25">
           🌙 Sleep saved · score {sleeps.find(r => r.date === today)?.score ?? ''} {sleeps.find(r => r.date === today) ? `(${sleepLabel(sleeps.find(r => r.date === today)!.score)})` : ''}
         </motion.div>
       )}

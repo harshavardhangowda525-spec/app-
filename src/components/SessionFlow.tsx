@@ -61,8 +61,8 @@ export default function SessionFlow({ resume, onClose }: { resume?: SessionDraft
   const discard = () => { if (confirm('Discard this session?')) { saveDraft(null); onClose() } }
 
   return createPortal(
-    <motion.div className="fixed inset-0 z-[56] bg-[#0A0A12] overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      style={{ background: 'radial-gradient(120% 50% at 50% -5%,#3a1f4a80,transparent 60%),#0A0A12' }}>
+    <motion.div data-cover className="fixed inset-0 z-[56] bg-[#0b0a0a] overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+      style={{ background: 'radial-gradient(120% 50% at 50% -5%,#35333280,transparent 60%),#0b0a0a' }}>
       <div className="mx-auto max-w-[480px] h-full relative">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={d.step + (d.step === 'log' ? d.idx : '')} className="absolute inset-0"
@@ -113,7 +113,7 @@ function MusclesStep({ d, up, lastTrained, onClose }: { d: SessionDraft; up: (p:
               initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
               className={`relative aspect-[1/1.12] rounded-[18px] overflow-hidden border ${on ? 'glow-border border-transparent' : 'border-white/10'}`}>
               <img src={exImg(m.cover, 1)} alt="" loading="lazy" className={`absolute inset-0 size-full object-cover transition-[filter] duration-300 ${on ? '' : 'saturate-[.35] brightness-[.65]'}`} />
-              <div className="absolute inset-0" style={{ background: on ? 'linear-gradient(180deg,#ff8fa81f,transparent 35%,#07060cee 92%)' : 'linear-gradient(180deg,transparent 35%,#07060cee 92%)' }} />
+              <div className="absolute inset-0" style={{ background: on ? 'linear-gradient(180deg,#ff5a451f,transparent 35%,#0d0b0aee 92%)' : 'linear-gradient(180deg,transparent 35%,#0d0b0aee 92%)' }} />
               <AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}
                 className="absolute top-1.5 right-1.5 z-[3] size-[18px] rounded-full bg-success text-[#0a2a1c] grid place-items-center"><Check size={11} strokeWidth={3.5} /></motion.span>}</AnimatePresence>
               <div className="absolute inset-x-0 bottom-1.5 text-center leading-tight">
@@ -127,7 +127,7 @@ function MusclesStep({ d, up, lastTrained, onClose }: { d: SessionDraft; up: (p:
       <div className="pt-2">
         <div className="text-[11px] text-ink-2 text-center mb-2 h-4">{sel.size ? <>{d.muscles.map(m => MUSCLE_LABEL[m]).join(' · ')}{preset && <> — <b className="text-peach">{preset.label} day</b></>}</> : 'Pick one or more muscles'}</div>
         <motion.button whileTap={{ scale: 0.97 }} disabled={!sel.size} onClick={() => up({ step: 'pick' })}
-          className="w-full h-12 rounded-full font-extrabold text-[#1B1430] disabled:opacity-40 shadow-[0_10px_24px_rgba(255,140,140,.35)]" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>Choose exercises →</motion.button>
+          className="w-full h-12 rounded-full font-extrabold text-[#191818] disabled:opacity-40 shadow-[0_10px_24px_rgba(255,110,50,.35)]" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>Choose exercises →</motion.button>
       </div>
     </div>
   )
@@ -174,8 +174,8 @@ function PickStep({ d, up, lastByName }: { d: SessionDraft; up: (p: Partial<Sess
         <div className="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar -mx-4 px-4">
           {d.muscles.map(m => {
             const n = d.picked.filter(p => p.muscle === m).length
-            return <button key={m} onClick={() => setTab(m)} className={`shrink-0 h-8 px-3.5 rounded-full text-[11px] font-extrabold ${tab === m ? 'text-[#2a1420]' : 'bg-white/[.06] text-ink-2'}`}
-              style={tab === m ? { background: 'linear-gradient(90deg,#FFB59A,#FF8FA8)' } : undefined}>{MUSCLE_LABEL[m]}{n ? ` · ${n}` : ''}</button>
+            return <button key={m} onClick={() => setTab(m)} className={`shrink-0 h-8 px-3.5 rounded-full text-[11px] font-extrabold ${tab === m ? 'text-[#240b00]' : 'bg-white/[.06] text-ink-2'}`}
+              style={tab === m ? { background: 'linear-gradient(90deg,#ff7a38,#ff5a45)' } : undefined}>{MUSCLE_LABEL[m]}{n ? ` · ${n}` : ''}</button>
           })}
         </div>
       )}
@@ -205,11 +205,11 @@ function PickStep({ d, up, lastByName }: { d: SessionDraft; up: (p: Partial<Sess
       <AnimatePresence>
         {d.picked.length > 0 && (
           <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-            className="absolute left-3 right-3 bottom-[max(14px,env(safe-area-inset-bottom))] rounded-[22px] p-2.5 pl-3 flex items-center gap-2.5 bg-[#1d1a30]/95 border border-lavender/25 backdrop-blur">
-            <div className="flex -space-x-2">{d.picked.slice(-3).map((p, i) => <Photo key={i} id={p.exId} still className="size-7 rounded-full border-2 border-[#1d1a30]" />)}</div>
+            className="absolute left-3 right-3 bottom-[max(14px,env(safe-area-inset-bottom))] rounded-[22px] p-2.5 pl-3 flex items-center gap-2.5 bg-[#242221]/95 border border-lavender/25 backdrop-blur">
+            <div className="flex -space-x-2">{d.picked.slice(-3).map((p, i) => <Photo key={i} id={p.exId} still className="size-7 rounded-full border-2 border-[#242221]" />)}</div>
             <div className="flex-1 min-w-0"><b className="text-[12.5px]">{d.picked.length} selected</b>
               <div className="text-[10px] text-ink-2 truncate">{nextMuscles.length ? `+ ${nextMuscles.map(m => MUSCLE_LABEL[m].toLowerCase()).join(' & ')} next` : 'Ready to go'}</div></div>
-            <motion.button whileTap={{ scale: 0.94 }} onClick={() => up({ step: 'log', idx: 0 })} className="h-9 px-4 rounded-full font-extrabold text-[12.5px] text-[#1B1430]" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>Start →</motion.button>
+            <motion.button whileTap={{ scale: 0.94 }} onClick={() => up({ step: 'log', idx: 0 })} className="h-9 px-4 rounded-full font-extrabold text-[12.5px] text-[#191818]" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>Start →</motion.button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -260,16 +260,16 @@ function LogStep({ d, up, lastByName, prs, onDiscard }: { d: SessionDraft; up: (
         <span className="shrink-0 text-[10px] font-extrabold text-success bg-success/10 px-2.5 py-1.5 rounded-full">{d.idx + 1} / {d.picked.length}</span>
       </div>
       <div className="flex gap-1 mt-2.5">{d.picked.map((p, i) => (
-        <button key={i} onClick={() => up({ idx: i })} aria-label={`Go to ${p.name}`} className="flex-1 h-[5px] rounded-full" style={{ background: i === d.idx ? '#FFB59A' : p.sets.some(s => s.done) ? '#9BE7C4aa' : '#ffffff18' }} />
+        <button key={i} onClick={() => up({ idx: i })} aria-label={`Go to ${p.name}`} className="flex-1 h-[5px] rounded-full" style={{ background: i === d.idx ? '#ff7a38' : p.sets.some(s => s.done) ? '#4bdc63aa' : '#ffffff18' }} />
       ))}</div>
       <div className="flex-1 overflow-y-auto no-scrollbar pb-3 -mx-1 px-1">
         <div className="relative mt-3 h-[180px] rounded-[22px] overflow-hidden border border-white/10">
           <div className="absolute inset-0"><Photo id={lib?.id ?? ex.exId} className="size-full" /></div>
-          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg,#07060c77,transparent 32%,transparent 62%,#07060cdd)' }} />
-          <span className="absolute top-2.5 left-2.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#07060c]/80 border border-pink/40 text-pink">● {secondary[ex.muscle] ?? MUSCLE_LABEL[ex.muscle]}</span>
+          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg,#0d0b0a77,transparent 32%,transparent 62%,#0d0b0add)' }} />
+          <span className="absolute top-2.5 left-2.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#0d0b0a]/80 border border-pink/40 text-pink">● {secondary[ex.muscle] ?? MUSCLE_LABEL[ex.muscle]}</span>
           <AnimatePresence>{isPR && prSet && (
             <motion.span key="pr" initial={{ scale: 0, rotate: -12 }} animate={{ scale: [0, 1.25, 1], rotate: [-12, 4, -3] }} exit={{ scale: 0 }} transition={{ duration: 0.6 }}
-              className="absolute top-2.5 right-2.5 text-[10.5px] font-black px-2.5 py-1 rounded-full text-[#3a2600] shadow-[0_0_24px_#ffcf7aaa]" style={{ background: 'linear-gradient(90deg,#FFE08A,#FFB59A)' }}>🏆 NEW PR · {prLabel(prSet, mode)}</motion.span>
+              className="absolute top-2.5 right-2.5 text-[10.5px] font-black px-2.5 py-1 rounded-full text-[#3a2600] shadow-[0_0_24px_#ffcf7aaa]" style={{ background: 'linear-gradient(90deg,#FFE08A,#ff7a38)' }}>🏆 NEW PR · {prLabel(prSet, mode)}</motion.span>
           )}</AnimatePresence>
           <div className="absolute bottom-2 inset-x-0 text-center text-[10px] font-bold text-white/85">{lib ? `${lib.equipment} · start ↔ finish position` : 'Custom exercise'}</div>
         </div>
@@ -298,7 +298,7 @@ function LogStep({ d, up, lastByName, prs, onDiscard }: { d: SessionDraft; up: (
       <div className="flex gap-2 pt-1">
         <button disabled={d.idx === 0} onClick={() => up({ idx: d.idx - 1 })} className="flex-1 h-12 rounded-full glass font-extrabold text-[13px] disabled:opacity-35">← Prev</button>
         <motion.button whileTap={{ scale: 0.97 }} onClick={() => up(d.idx < lastIdx ? { idx: d.idx + 1 } : { step: 'summary' })}
-          className="flex-[1.5] h-12 rounded-full font-extrabold text-[13px] text-[#1B1430] truncate px-3" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>
+          className="flex-[1.5] h-12 rounded-full font-extrabold text-[13px] text-[#191818] truncate px-3" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>
           {d.idx < lastIdx ? `Next: ${d.picked[d.idx + 1].name.split(' ').slice(0, 3).join(' ')} →` : 'Finish session ✓'}
         </motion.button>
       </div>
@@ -306,14 +306,14 @@ function LogStep({ d, up, lastByName, prs, onDiscard }: { d: SessionDraft; up: (
   )
 }
 
-const TYPE_BADGE: Record<ExMode, { l: string; c: string }> = { weight: { l: 'KG × REPS', c: '#FFB59A' }, reps: { l: 'REPS', c: '#C9B8FF' }, time: { l: '⏱ TIME', c: '#9BE7C4' }, cardio: { l: 'CARDIO', c: '#8FB8FF' } }
+const TYPE_BADGE: Record<ExMode, { l: string; c: string }> = { weight: { l: 'KG × REPS', c: '#ff7a38' }, reps: { l: 'REPS', c: '#eeedea' }, time: { l: '⏱ TIME', c: '#4bdc63' }, cardio: { l: 'CARDIO', c: '#8fa8ff' } }
 const MODES: { m: ExMode; l: string }[] = [{ m: 'weight', l: 'KG × REPS' }, { m: 'reps', l: 'REPS' }, { m: 'time', l: '⏱ TIME' }, { m: 'cardio', l: 'CARDIO' }]
 function ModeSwitch({ mode, onChange }: { mode: ExMode; onChange: (m: ExMode) => void }) {
   return (
     <div className="relative flex gap-1 p-[3px] rounded-[13px] bg-black/25 border border-white/10 mt-3">
       {MODES.map(x => (
-        <button key={x.m} onClick={() => onChange(x.m)} className={`relative flex-1 h-8 text-[10px] font-extrabold z-[1] ${mode === x.m ? 'text-[#2A1420]' : 'text-ink-2'}`}>
-          {mode === x.m && <motion.span layoutId="ex-mode" className="absolute inset-0 rounded-[10px] -z-[1]" style={{ background: 'linear-gradient(90deg,#fff,#ffe3d6)', boxShadow: '0 0 14px #ffb59a88' }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
+        <button key={x.m} onClick={() => onChange(x.m)} className={`relative flex-1 h-8 text-[10px] font-extrabold z-[1] ${mode === x.m ? 'text-[#240b00]' : 'text-ink-2'}`}>
+          {mode === x.m && <motion.span layoutId="ex-mode" className="absolute inset-0 rounded-[10px] -z-[1]" style={{ background: 'linear-gradient(90deg,#fff,#ffe3cf)', boxShadow: '0 0 14px #ff7a3888' }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
           {x.l}
         </button>
       ))}
@@ -424,10 +424,10 @@ function SummaryStep({ d, up, prs, onSave }: { d: SessionDraft; up: (p: Partial<
   const fill = prevVol ? Math.min(1, volume / (prevVol * 1.1)) : sets ? 0.85 : 0
   const save = () => onSave({ id: uid(), date: dateKey(), title, createdAt: Date.now(), muscles: d.muscles, durationMin: mins,
     exercises: done.map(p => ({ name: p.name, exId: p.exId, muscle: p.muscle, mode: p.m, sets: p.sets.map(x => ({ kg: x.kg, reps: x.reps, ...(x.sec ? { sec: x.sec } : {}), ...(x.km ? { km: x.km } : {}) })) })) })
-  const chipColor: Record<string, string> = { chest: '#FF8FA8', back: '#8FB8FF', shoulders: '#FFB59A', biceps: '#C9B8FF', triceps: '#FFCF7A', legs: '#9BE7C4', abs: '#FF9ECF', glutes: '#FFB59A', forearms: '#8FB8FF', cardio: '#9BE7C4' }
+  const chipColor: Record<string, string> = { chest: '#ff5a45', back: '#8fa8ff', shoulders: '#ff7a38', biceps: '#eeedea', triceps: '#ffd27a', legs: '#4bdc63', abs: '#ff9d7a', glutes: '#ff7a38', forearms: '#8fa8ff', cardio: '#4bdc63' }
   const ringVal = volume > 0 ? volume : totalReps > 0 ? totalReps : tut > 0 ? tut : cardioMin
   const ringLabel = volume > 0 ? 'KG VOLUME' : totalReps > 0 ? 'TOTAL REPS' : tut > 0 ? 'SEC UNDER TENSION' : 'CARDIO MIN'
-  const extras = ([[totalReps, 'TOTAL REPS', '#C9B8FF', totalReps > 0 && volume > 0], [mmss(tut), 'UNDER TENSION', '#9BE7C4', tut > 0 && ringLabel !== 'SEC UNDER TENSION'], [`${cardioMin}m${cardioKm ? ` · ${cardioKm}km` : ''}`, 'CARDIO', '#8FB8FF', cardioMin > 0 && ringLabel !== 'CARDIO MIN']] as const).filter(x => x[3])
+  const extras = ([[totalReps, 'TOTAL REPS', '#eeedea', totalReps > 0 && volume > 0], [mmss(tut), 'UNDER TENSION', '#4bdc63', tut > 0 && ringLabel !== 'SEC UNDER TENSION'], [`${cardioMin}m${cardioKm ? ` · ${cardioKm}km` : ''}`, 'CARDIO', '#8fa8ff', cardioMin > 0 && ringLabel !== 'CARDIO MIN']] as const).filter(x => x[3])
   return (
     <div className="h-full flex flex-col px-4 pt-[max(18px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] text-center">
       <div className="flex-1 overflow-y-auto no-scrollbar">
@@ -436,7 +436,7 @@ function SummaryStep({ d, up, prs, onSave }: { d: SessionDraft; up: (p: Partial<
         <div className="flex items-center justify-center gap-3 mt-3">
           <div className="relative size-[136px]">
             <svg viewBox="0 0 140 140" className="size-full -rotate-90">
-              <defs><linearGradient id="vg"><stop offset="0" stopColor="#FFC79E" /><stop offset="1" stopColor="#EE789E" /></linearGradient></defs>
+              <defs><linearGradient id="vg"><stop offset="0" stopColor="#ff8a44" /><stop offset="1" stopColor="#e0432a" /></linearGradient></defs>
               <circle cx="70" cy="70" r="60" fill="none" stroke="#ffffff12" strokeWidth="12" />
               <motion.circle cx="70" cy="70" r="60" fill="none" stroke="url(#vg)" strokeWidth="12" strokeLinecap="round" strokeDasharray={C}
                 initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - fill) }} transition={{ duration: 1.8, delay: 0.3, ease: [0.2, 0.8, 0.2, 1] }} />
@@ -471,7 +471,7 @@ function SummaryStep({ d, up, prs, onSave }: { d: SessionDraft; up: (p: Partial<
             <div className="flex justify-between items-center"><b className="text-[12px]">{trackEx.name} · last {trackHist.length} sessions</b>
               <span className={`text-[10px] font-extrabold ${d0 >= 0 ? 'text-success' : 'text-warning'}`}>{d0 >= 0 ? '▲' : '▼'} {trackEx.m === 'time' ? `${Math.abs(Math.round(d0))} s` : `${Math.abs(Math.round(d0))} reps`}</span></div>
             <div className="flex items-end gap-1.5 h-16 mt-2">{trackHist.map((v, i) => (
-              <motion.div key={i} className="flex-1 rounded-t-[7px] rounded-b-[3px] origin-bottom" style={{ height: `${Math.max(8, (v / (mx || 1)) * 100)}%`, background: 'linear-gradient(180deg,#FF8FA8,#C9B8FF)', boxShadow: i === trackHist.length - 1 ? '0 0 14px #c9b8ff' : undefined }}
+              <motion.div key={i} className="flex-1 rounded-t-[7px] rounded-b-[3px] origin-bottom" style={{ height: `${Math.max(8, (v / (mx || 1)) * 100)}%`, background: 'linear-gradient(180deg,#ff5a45,#eeedea)', boxShadow: i === trackHist.length - 1 ? '0 0 14px #eeedea' : undefined }}
                 initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.3 + i * 0.08, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
             ))}</div>
             <div className="flex justify-between text-[9px] text-ink-3 font-extrabold mt-1">{trackHist.map((v, i) => <span key={i}>{trackEx.m === 'time' ? `${Math.round(v)}s` : Math.round(v)}</span>)}</div>
@@ -495,7 +495,7 @@ function SummaryStep({ d, up, prs, onSave }: { d: SessionDraft; up: (p: Partial<
       </div>
       <div className="flex gap-2 pt-2">
         <button onClick={() => up({ step: 'log', idx: Math.max(0, d.picked.length - 1) })} className="flex-1 h-12 rounded-full glass font-extrabold text-[13px]">← Back</button>
-        <motion.button whileTap={{ scale: 0.97 }} disabled={!sets} onClick={save} className="flex-[1.6] h-12 rounded-full font-extrabold text-[#1B1430] disabled:opacity-40" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>Save session</motion.button>
+        <motion.button whileTap={{ scale: 0.97 }} disabled={!sets} onClick={save} className="flex-[1.6] h-12 rounded-full font-extrabold text-[#191818] disabled:opacity-40" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>Save session</motion.button>
       </div>
     </div>
   )

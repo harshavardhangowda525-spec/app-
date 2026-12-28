@@ -46,7 +46,7 @@ export default function Settings() {
           <Field label="Timezone"><input className="field" value={settings.timezone} onChange={e => update({ timezone: e.target.value })} /></Field>
           <div className="text-xs text-ink-3">Kairo follows your phone's clock (currently {Intl.DateTimeFormat().resolvedOptions().timeZone}).</div>
           <Field label={`Mark as missed after (minutes past end): ${settings.overdueGraceMin}`}>
-            <input type="range" min={0} max={60} step={5} value={settings.overdueGraceMin} onChange={e => update({ overdueGraceMin: Number(e.target.value) })} className="w-full accent-[#C9B8FF]" />
+            <input type="range" min={0} max={60} step={5} value={settings.overdueGraceMin} onChange={e => update({ overdueGraceMin: Number(e.target.value) })} className="w-full accent-[#eeedea]" />
           </Field>
         </Card>
       </Section>

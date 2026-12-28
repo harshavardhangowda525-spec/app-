@@ -39,7 +39,7 @@ export function WeeklyReport() {
         <button onClick={() => setOffset(o => o + 1)} className="glass h-7 px-2.5 rounded-full text-[11px] font-bold">‹ Prev</button>
         {offset > 0 && <button onClick={() => setOffset(o => o - 1)} className="glass h-7 px-2.5 rounded-full text-[11px] font-bold">Next ›</button>}
       </div>}>
-      <div className="rounded-[22px] p-4 space-y-3" style={{ background: 'linear-gradient(160deg,#241a40,#14112a)', border: '1px solid rgb(201 184 255 / .22)' }}>
+      <div className="rounded-[22px] p-4 space-y-3" style={{ background: 'linear-gradient(160deg,#2a2827,#1c1a19)', border: '1px solid rgb(238 237 234 / .22)' }}>
         <div className="flex items-end justify-between">
           <div>
             <div className="text-[11px] text-ink-3 font-semibold">{prettyDate(cur.days[0])} – {prettyDate(cur.days[6])} vs previous week</div>
@@ -92,7 +92,7 @@ function Funnel({ f }: { f: WeekMetrics['funnel'] }) {
       {steps.map(([l, v], i) => (
         <div key={l} className="flex items-center gap-2 text-[11px]">
           <span className="w-20 text-ink-2 font-semibold">{l}</span>
-          <div className="flex-1 h-4 rounded-md bg-white/5 overflow-hidden"><motion.div className="h-full rounded-md" style={{ background: `rgba(255,181,154,${0.9 - i * 0.12})` }} initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8, delay: i * 0.06 }} /></div>
+          <div className="flex-1 h-4 rounded-md bg-white/5 overflow-hidden"><motion.div className="h-full rounded-md" style={{ background: `rgba(255,122,56,${0.9 - i * 0.12})` }} initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8, delay: i * 0.06 }} /></div>
           <span className="w-8 text-right font-bold">{v}</span>
         </div>
       ))}
@@ -213,7 +213,7 @@ export function EnergyPeaks() {
             <div className="flex items-end gap-1 h-20">
               {rows.map(r => (
                 <div key={r.hour} className="flex-1 flex flex-col items-center gap-1">
-                  <motion.div className="w-full rounded-t-md" style={{ background: r.avg >= 2.5 ? '#9BE7C4' : r.avg >= 1.8 ? '#FFCF7A' : '#FF8A8A' }} initial={{ height: 0 }} animate={{ height: `${(r.avg / 3) * 64}px` }} />
+                  <motion.div className="w-full rounded-t-md" style={{ background: r.avg >= 2.5 ? '#4bdc63' : r.avg >= 1.8 ? '#ffd27a' : '#FF8A8A' }} initial={{ height: 0 }} animate={{ height: `${(r.avg / 3) * 64}px` }} />
                   <span className="text-[9px] text-ink-3">{r.hour % 12 || 12}{r.hour < 12 ? 'a' : 'p'}</span>
                 </div>
               ))}

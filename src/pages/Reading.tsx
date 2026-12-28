@@ -30,7 +30,7 @@ export default function Reading() {
         {reading.length ? reading.map(b => (
           <Card key={b.id} className="space-y-3">
             <div className="flex gap-3">
-              <div className="w-12 h-16 rounded-lg peach-grad grid place-items-center shrink-0"><BookOpen size={20} color="#2A1420" /></div>
+              <div className="w-12 h-16 rounded-lg peach-grad grid place-items-center shrink-0"><BookOpen size={20} color="#240b00" /></div>
               <div className="flex-1 min-w-0" onClick={() => setBookEdit(b)}>
                 <div className="font-bold leading-tight">{b.title}</div>
                 <div className="text-xs text-ink-3">{b.author}{b.slot !== 'any' ? ` · ${b.slot} slot` : ''}</div>

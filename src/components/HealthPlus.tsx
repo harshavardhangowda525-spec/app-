@@ -30,10 +30,10 @@ export function WeightCard() {
       </div>
       {sorted.length >= 2 && (
         <svg viewBox={`-6 -6 ${W + 12} ${H + 12}`} className="w-full h-16 overflow-visible">
-          <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stopColor="#FFC4AE" /><stop offset="1" stopColor="#9BE7C4" /></linearGradient></defs>
+          <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stopColor="#ff9a5c" /><stop offset="1" stopColor="#4bdc63" /></linearGradient></defs>
           <motion.polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke="url(#wg)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
             initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1 }} />
-          {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === pts.length - 1 ? 4 : 2.5} fill={i === pts.length - 1 ? '#9BE7C4' : '#FFC4AE'} />)}
+          {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === pts.length - 1 ? 4 : 2.5} fill={i === pts.length - 1 ? '#4bdc63' : '#ff9a5c'} />)}
         </svg>
       )}
       <div className="flex gap-2">
@@ -69,15 +69,15 @@ export function WaterCard() {
   return (
     <div className="glass rounded-[22px] p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-2 text-sm font-bold"><Droplets size={16} className="text-[#8FB8FF]" /> Water</span>
+        <span className="flex items-center gap-2 text-sm font-bold"><Droplets size={16} className="text-[#8fa8ff]" /> Water</span>
         <span className="text-xs text-ink-2"><b className="text-ink text-sm">{n}</b> / {goal} glasses · {(n * 0.25).toFixed(2)} L
           <button className="ml-2 text-ink-3 underline" onClick={() => { const v = Number(window.prompt('Daily goal (250 ml glasses)', String(goal))); if (v >= 4 && v <= 30) updateTargets2({ waterGlasses: Math.round(v) }) }}>goal</button></span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {Array.from({ length: goal }, (_, i) => (
           <motion.button key={i} whileTap={{ scale: 0.8 }} transition={spring} onClick={() => addWater(today, (i === n - 1 ? i : i + 1) - n) /* tap glass i → fill up to it; tap the last full glass → empty it */}
-            aria-label={`Glass ${i + 1}`} className="w-[22px] h-7 rounded-b-lg rounded-t-sm border border-[#8FB8FF]/40 overflow-hidden relative">
-            <motion.span className="absolute inset-x-0 bottom-0 bg-[#8FB8FF]" initial={false} animate={{ height: i < n ? '100%' : '0%' }} transition={{ type: 'spring', stiffness: 200, damping: 20 }} />
+            aria-label={`Glass ${i + 1}`} className="w-[22px] h-7 rounded-b-lg rounded-t-sm border border-[#8fa8ff]/40 overflow-hidden relative">
+            <motion.span className="absolute inset-x-0 bottom-0 bg-[#8fa8ff]" initial={false} animate={{ height: i < n ? '100%' : '0%' }} transition={{ type: 'spring', stiffness: 200, damping: 20 }} />
           </motion.button>
         ))}
       </div>

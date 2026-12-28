@@ -67,7 +67,7 @@ export default function Heatmap() {
   const openDay = (d: string) => { setAnchor(d); setRange('day') }
 
   return (
-    <div className="rounded-[22px] p-4 space-y-3.5" style={{ background: 'linear-gradient(170deg,#161326,#0d0c17)', border: '1px solid rgb(255 255 255 / .08)' }}>
+    <div className="rounded-[22px] p-4 space-y-3.5" style={{ background: 'linear-gradient(170deg,#1d1b1a,#131110)', border: '1px solid rgb(255 255 255 / .08)' }}>
       {/* Header — like a contribution graph */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -132,8 +132,8 @@ function Cell({ v, max, size, title, onClick, isToday, children }: { v: number; 
       className="rounded-[3px] shrink-0 grid place-items-center text-[10px] font-bold transition-transform active:scale-90"
       style={{
         width: size, height: size, background: LEVEL_COLORS[lv],
-        boxShadow: isToday ? 'inset 0 0 0 1.5px #C9B8FF' : lv === 4 ? '0 0 8px rgba(255,180,160,.45)' : undefined,
-        color: lv >= 3 ? '#2A1420' : lv ? '#F5F3FA' : 'rgb(255 255 255 / .35)',
+        boxShadow: isToday ? 'inset 0 0 0 1.5px #eeedea' : lv === 4 ? '0 0 8px rgba(255,110,50,.45)' : undefined,
+        color: lv >= 3 ? '#240b00' : lv ? '#f3f1ee' : 'rgb(255 255 255 / .35)',
       }}>{children}</button>
   )
 }

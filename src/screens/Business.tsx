@@ -9,7 +9,7 @@ import { useStore } from '../store/useStore'
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 const STAGE_COLOR: Record<LeadStage, string> = {
-  New: '#9A98AE', Contacted: '#8FB8FF', Interested: '#FFCF7A', Demo: '#C9B8FF', Proposal: '#FFB59A', Won: '#9BE7C4', Lost: '#FF8A8A',
+  New: '#b0aca7', Contacted: '#8fa8ff', Interested: '#ffd27a', Demo: '#eeedea', Proposal: '#ff7a38', Won: '#4bdc63', Lost: '#FF8A8A',
 }
 
 export default function Business() {
@@ -87,11 +87,11 @@ export default function Business() {
         <>
           <div className="grid grid-cols-2 gap-2">
             <Stat label="Outreach this week" value={outreach} sub={`${wk.calls} calls · ${wk.dms} DMs`} />
-            <Stat label="Interested rate" value={conv(wk.interested, outreach)} sub={`${wk.interested} interested`} accent="#FFCF7A" />
+            <Stat label="Interested rate" value={conv(wk.interested, outreach)} sub={`${wk.interested} interested`} accent="#ffd27a" />
             <Stat label="Meeting → proposal" value={conv(wk.proposals, wk.meetings)} sub={`${wk.meetings} meetings`} />
-            <Stat label="Proposal → won" value={conv(wk.won, wk.proposals)} sub={`${wk.won} won`} accent="#9BE7C4" />
-            <Stat label="Pipeline value" value={inr(pipelineValue)} sub={`${active.length} open leads`} accent="#FFB59A" />
-            <Stat label="Won revenue" value={inr(wonRevenue)} sub="from won leads" accent="#9BE7C4" />
+            <Stat label="Proposal → won" value={conv(wk.won, wk.proposals)} sub={`${wk.won} won`} accent="#4bdc63" />
+            <Stat label="Pipeline value" value={inr(pipelineValue)} sub={`${active.length} open leads`} accent="#ff7a38" />
+            <Stat label="Won revenue" value={inr(wonRevenue)} sub="from won leads" accent="#4bdc63" />
             <Stat label="Outstanding payments" value={inr(outstanding)} sub="from client projects" accent="#FF8A8A" />
             <Stat label="Clients won (week)" value={wk.won} />
           </div>

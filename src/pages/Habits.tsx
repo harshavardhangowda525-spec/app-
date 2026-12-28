@@ -148,7 +148,7 @@ function ReminderSheet({ r, onClose }: { r: Reminder | null; onClose: () => void
           <Field label="Time"><input type="time" className="field" value={f.time} onChange={e => setF({ ...f, time: e.target.value })} /></Field>
           <Field label="Start date"><input type="date" className="field" value={f.startDate ?? ''} onChange={e => setF({ ...f, startDate: e.target.value || null })} /></Field>
         </div>
-        <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={f.notify} onChange={e => setF({ ...f, notify: e.target.checked })} className="size-4 accent-[#C9B8FF]" /> Send notification</label>
+        <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={f.notify} onChange={e => setF({ ...f, notify: e.target.checked })} className="size-4 accent-[#eeedea]" /> Send notification</label>
         {f.history.length > 0 && (
           <div className="text-xs text-ink-3 space-y-0.5 max-h-28 overflow-y-auto">
             {[...f.history].reverse().slice(0, 12).map((h, i) => <div key={i}>{new Date(h.at).toLocaleDateString()} · {h.action} (due {prettyDate(h.dueDate)})</div>)}

@@ -110,7 +110,7 @@ function ProjectSheet({ project, onClose }: { project: ClientProject | null; onC
             {f.milestones.map(m => (
               <div key={m.id} className="flex items-center gap-2 glass rounded-xl px-3 py-2">
                 <button onClick={() => set('milestones', f.milestones.map(x => (x.id === m.id ? { ...x, done: !x.done } : x)))}
-                  className={`size-5 rounded-md grid place-items-center border ${m.done ? 'bg-lavender border-lavender' : 'border-white/25'}`}>{m.done && <Check size={12} color="#1B1430" strokeWidth={3} />}</button>
+                  className={`size-5 rounded-md grid place-items-center border ${m.done ? 'bg-lavender border-lavender' : 'border-white/25'}`}>{m.done && <Check size={12} color="#191818" strokeWidth={3} />}</button>
                 <span className={`flex-1 text-sm ${m.done ? 'line-through text-ink-3' : ''}`}>{m.title}</span>
                 {m.due && <span className="text-xs text-ink-3">{prettyDate(m.due)}</span>}
                 <button onClick={() => set('milestones', f.milestones.filter(x => x.id !== m.id))} aria-label="Remove"><Trash2 size={14} className="text-ink-3" /></button>
@@ -128,7 +128,7 @@ function ProjectSheet({ project, onClose }: { project: ClientProject | null; onC
             {f.revisions.map(r => (
               <div key={r.id} className="flex items-center gap-2 glass rounded-xl px-3 py-2">
                 <button onClick={() => set('revisions', f.revisions.map(x => (x.id === r.id ? { ...x, done: !x.done } : x)))}
-                  className={`size-5 rounded-md grid place-items-center border ${r.done ? 'bg-success border-success' : 'border-white/25'}`}>{r.done && <Check size={12} color="#0A0A12" strokeWidth={3} />}</button>
+                  className={`size-5 rounded-md grid place-items-center border ${r.done ? 'bg-success border-success' : 'border-white/25'}`}>{r.done && <Check size={12} color="#0b0a0a" strokeWidth={3} />}</button>
                 <span className={`flex-1 text-sm ${r.done ? 'line-through text-ink-3' : ''}`}>{r.text}</span>
               </div>
             ))}

@@ -41,8 +41,8 @@ export function AiKeyCard() {
         </div>
         <KeyInput value={gem} onChange={setGem} placeholder="Paste your Google AI Studio key" />
         {!gemSaved && (
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="mt-2.5 h-10 rounded-full flex items-center justify-center gap-1.5 text-[12.5px] font-extrabold text-[#1B1430]"
-            style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}>✦ Get a free Gemini key <ExternalLink size={13} /></a>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="mt-2.5 h-10 rounded-full flex items-center justify-center gap-1.5 text-[12.5px] font-extrabold text-[#191818]"
+            style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }}>✦ Get a free Gemini key <ExternalLink size={13} /></a>
         )}
       </motion.div>
 

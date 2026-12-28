@@ -1,3 +1,4 @@
+import { SnowLedge } from './ui'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Download, Gem as GemIcon, Share2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -9,11 +10,11 @@ import { useDeepLink } from '../store/deeplink'
 import { useStore } from '../store/useStore'
 
 const GEM_GRAD: Record<string, string> = {
-  '#FF8FA8': 'linear-gradient(135deg,#ffd7e4,#ff8fa8 55%,#c9b8ff)', '#FFCF7A': 'linear-gradient(135deg,#fff0c8,#ffcf7a 55%,#ffb59a)',
-  '#9BE7C4': 'linear-gradient(135deg,#d6ffe9,#9be7c4 55%,#8fb8ff)', '#8FB8FF': 'linear-gradient(135deg,#dbe8ff,#8fb8ff 55%,#c9b8ff)',
-  '#C9B8FF': 'linear-gradient(135deg,#ffd7f0,#c9b8ff 50%,#8fb8ff)', '#FFB59A': 'linear-gradient(135deg,#ffe0a8,#ffb59a 55%,#ff8fa8)',
+  '#ff5a45': 'linear-gradient(135deg,#ffe0cc,#ff5a45 55%,#eeedea)', '#ffd27a': 'linear-gradient(135deg,#fff0c8,#ffd27a 55%,#ff7a38)',
+  '#4bdc63': 'linear-gradient(135deg,#d9ffe0,#4bdc63 55%,#8fa8ff)', '#8fa8ff': 'linear-gradient(135deg,#dbe8ff,#8fa8ff 55%,#eeedea)',
+  '#eeedea': 'linear-gradient(135deg,#ffffff,#eeedea 50%,#8fa8ff)', '#ff7a38': 'linear-gradient(135deg,#ffe0a8,#ff7a38 55%,#ff5a45)',
 }
-export const gemBg = (g: Gem) => (g.tier === 'dull' ? 'linear-gradient(135deg,#3a3848,#24222f)' : g.tier === 'radiant' ? 'linear-gradient(135deg,#ffd7f0,#c9b8ff 35%,#8fb8ff 60%,#9be7c4)' : GEM_GRAD[g.color] ?? GEM_GRAD['#C9B8FF'])
+export const gemBg = (g: Gem) => (g.tier === 'dull' ? 'linear-gradient(135deg,#413f3e,#2a2827)' : g.tier === 'radiant' ? 'linear-gradient(135deg,#ffffff,#eeedea 35%,#8fa8ff 60%,#4bdc63)' : GEM_GRAD[g.color] ?? GEM_GRAD['#eeedea'])
 
 function CountUp({ to, dur = 1.4 }: { to: number; dur?: number }) {
   const [v, setV] = useState(0)
@@ -55,7 +56,7 @@ export function DayOrbCard() {
       </div>
       <div className="relative mx-auto mt-2" style={{ width: S, height: S }}>
         <div className="kai-ringspin" />
-        <motion.div className="absolute rounded-full" style={{ inset: live.length * (stroke + gap) + 6, background: 'radial-gradient(circle at 35% 30%,#ffffff44,transparent 35%),radial-gradient(circle at 50% 60%,#2b1d4a,#0d0a1a 70%)', boxShadow: `0 0 ${30 + score * 0.6}px #c9b8ff66, inset 0 0 30px #000` }}
+        <motion.div className="absolute rounded-full" style={{ inset: live.length * (stroke + gap) + 6, background: 'radial-gradient(circle at 35% 30%,#ffffff44,transparent 35%),radial-gradient(circle at 50% 60%,#2f2d2c,#131110 70%)', boxShadow: `0 0 ${30 + score * 0.6}px #eeedea22, inset 0 0 30px #000` }}
           animate={{ scale: [1, 1.04, 1] }} transition={{ duration: Math.max(1.6, 4 - score / 40), repeat: Infinity, ease: 'easeInOut' }} />
         <svg viewBox={`0 0 ${S} ${S}`} className="absolute inset-0 -rotate-90">
           {live.map((b, i) => {
@@ -109,16 +110,16 @@ export function GemReveal({ date, onClose }: { date: string; onClose: () => void
   const earned = month.filter(g => g && g.tier !== 'dull').length
   useEffect(() => { navigator.vibrate?.([20, 60, 30, 60, 50]) }, [])
   return createPortal(
-    <motion.div className="fixed inset-0 z-[62] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      style={{ background: 'radial-gradient(120% 60% at 50% 20%,#3a1f6a,#08080f 70%)' }}>
+    <motion.div data-cover className="fixed inset-0 z-[62] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      style={{ background: 'radial-gradient(120% 60% at 50% 20%,#3b3938,#0e0c0b 70%)' }}>
       <div className="mx-auto max-w-[480px] min-h-full flex flex-col px-5 pt-[max(22px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))]">
         <div className="text-[10px] font-extrabold tracking-[.14em] text-ink-3 uppercase">Day complete · {prettyDate(date)}</div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="text-[22px] font-extrabold tracking-tight">
-          {gem.tier === 'dull' ? 'A rough stone today' : <>You earned a <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}>{GEM_NAME[gem.tier]}</span></>}
+          {gem.tier === 'dull' ? 'A rough stone today' : <>You earned a <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }}>{GEM_NAME[gem.tier]}</span></>}
         </motion.div>
         <div className="relative h-[280px] grid place-items-center" style={{ perspective: 700 }}>
           {gem.tier !== 'dull' && <div className="kai-rays" style={{ width: 280, height: 280 }} />}
-          <motion.div className="absolute size-[220px] rounded-full" style={{ background: `radial-gradient(circle, ${gem.tier === 'dull' ? '#ffffff14' : '#c9b8ff55'}, transparent 65%)` }} animate={{ scale: [0.9, 1.08, 0.9] }} transition={{ duration: 3, repeat: Infinity }} />
+          <motion.div className="absolute size-[220px] rounded-full" style={{ background: `radial-gradient(circle, ${gem.tier === 'dull' ? '#ffffff14' : '#eeedea55'}, transparent 65%)` }} animate={{ scale: [0.9, 1.08, 0.9] }} transition={{ duration: 3, repeat: Infinity }} />
           <motion.div initial={{ scale: 0, rotate: -40, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12, delay: 0.2 }}>
             <GemCrystal gem={gem} size={gem.tier === 'radiant' ? 140 : gem.tier === 'bright' ? 124 : 108} />
           </motion.div>
@@ -134,7 +135,7 @@ export function GemReveal({ date, onClose }: { date: string; onClose: () => void
           </div>
         </motion.div>
         <div className="flex-1" />
-        <motion.button whileTap={{ scale: 0.97 }} onClick={onClose} className="w-full h-12 mt-4 rounded-full font-extrabold text-[#1B1430]" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}>Add to vault · Good night 🌙</motion.button>
+        <motion.button whileTap={{ scale: 0.97 }} onClick={onClose} className="w-full h-12 mt-4 rounded-full font-extrabold text-[#191818]" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }}>Add to vault · Good night 🌙</motion.button>
       </div>
     </motion.div>,
     document.body,
@@ -158,6 +159,7 @@ export function GemVaultPage() {
         <button onClick={() => shift(-1)} aria-label="Previous month" className="size-9 rounded-full glass grid place-items-center"><ChevronLeft size={16} /></button>
         <button onClick={() => shift(1)} disabled={month >= dateKey().slice(0, 7)} aria-label="Next month" className="size-9 rounded-full glass grid place-items-center disabled:opacity-30"><ChevronRight size={16} /></button>
       </div>
+      <SnowLedge />
       <div className="grid grid-cols-3 gap-2">
         {[[earned.length, 'gems earned'], [earned.filter(g => g!.tier === 'radiant').length, 'radiant'], [gemStreak(data), 'day streak']].map(([v, l]) => (
           <div key={l as string} className="glass rounded-[16px] py-2.5 text-center"><b className="text-lg block">{v}</b><span className="text-[10px] text-ink-2 font-bold">{l}</span></div>
@@ -171,7 +173,7 @@ export function GemVaultPage() {
             <motion.button key={i} initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: i * 0.015, type: 'spring', stiffness: 400, damping: 15 }} disabled={!g} onClick={() => g && setSel(g)}
               className="aspect-square relative grid place-items-center">
               <span className="absolute inset-0 gem-shape" style={{ background: g ? gemBg(g) : '#ffffff08', opacity: g ? 1 : 0.6, boxShadow: g?.tier === 'radiant' ? '0 0 12px #fff' : undefined }} />
-              <span className="relative text-[9px] font-black text-[#1b1430]/70">{i + 1}</span>
+              <span className="relative text-[9px] font-black text-[#191818]/70">{i + 1}</span>
             </motion.button>
           ))}
         </div>
@@ -180,7 +182,7 @@ export function GemVaultPage() {
       <AnimatePresence>
         {sel && (
           <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSel(null)}>
-            <motion.div initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }} onClick={e => e.stopPropagation()} className="w-full max-w-[340px] rounded-[26px] p-5 text-center border border-white/15" style={{ background: 'linear-gradient(160deg,#241a40,#100f1c)' }}>
+            <motion.div initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }} onClick={e => e.stopPropagation()} className="w-full max-w-[340px] rounded-[26px] p-5 text-center border border-white/15" style={{ background: 'linear-gradient(160deg,#2a2827,#171514)' }}>
               <div className="grid place-items-center h-[150px]" style={{ perspective: 600 }}><GemCrystal gem={sel} size={96} /></div>
               <b className="text-[17px]">{GEM_NAME[sel.tier]}</b>
               <div className="text-[12px] text-ink-2">{prettyDate(sel.date)} · score {sel.score}</div>
@@ -228,9 +230,9 @@ export function WeeklyStoryCard() {
   return (
     <>
       <motion.button initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.98 }} onClick={() => setOpen(true)}
-        className="relative w-full overflow-hidden rounded-[22px] p-4 flex items-center gap-3 text-left border border-white/10 glow-border" style={{ background: 'linear-gradient(140deg,#2a1440,#0f1a2a)' }}>
-        <div className="kai-ribbon" style={{ top: 10, background: 'linear-gradient(90deg,transparent,#ff8fa840,#c9b8ff50,transparent)' }} />
-        <div className="relative size-12 rounded-2xl grid place-items-center text-2xl" style={{ background: 'linear-gradient(135deg,#FFC79E,#EE789E,#C9B8FF)' }}>▶</div>
+        className="relative w-full overflow-hidden rounded-[22px] p-4 flex items-center gap-3 text-left border border-white/10 glow-border" style={{ background: 'linear-gradient(140deg,#240b00,#1f1d1c)' }}>
+        <div className="kai-ribbon" style={{ top: 10, background: 'linear-gradient(90deg,transparent,#ff5a4540,#eeedea1c,transparent)' }} />
+        <div className="relative size-12 rounded-2xl grid place-items-center text-2xl" style={{ background: 'linear-gradient(135deg,#ff8a44,#e0432a,#eeedea)' }}>▶</div>
         <div className="relative flex-1"><div className="text-sm font-extrabold">Your week story is ready</div><div className="text-[11px] text-ink-2">Tap to watch · 5 slides · shareable</div></div>
       </motion.button>
       {open && <WeeklyStory anchor={anchor} onClose={() => { setOpen(false); try { localStorage.setItem(SEEN, anchor) } catch { /* */ } setSeen(anchor) }} />}
@@ -262,14 +264,14 @@ export function WeeklyStory({ anchor, onClose }: { anchor: string; onClose: () =
   const go = (d: number) => { setElapsed(0); setI(x => Math.max(0, Math.min(N - 1, x + d))); navigator.vibrate?.(6) }
   const holdT = useRef<number>()
   const range = `${prettyDate(weekOf(anchor)[0])} – ${prettyDate(anchor)}`
-  const bgs = ['linear-gradient(160deg,#2a1440,#0b0a18)', 'linear-gradient(160deg,#2a1020,#0b0a18)', 'linear-gradient(160deg,#0f1f3a,#0b0a18)', 'linear-gradient(160deg,#0f2a2a,#0b0a18)', 'linear-gradient(160deg,#2a1a10,#0b0a18)']
+  const bgs = ['linear-gradient(160deg,#240b00,#12100f)', 'linear-gradient(160deg,#2a1712,#12100f)', 'linear-gradient(160deg,#252322,#12100f)', 'linear-gradient(160deg,#272524,#12100f)', 'linear-gradient(160deg,#2a1a10,#12100f)']
   return createPortal(
-    <motion.div className="fixed inset-0 z-[63] select-none" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }}
+    <motion.div data-cover className="fixed inset-0 z-[63] select-none" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }}
       onPointerDown={() => { holdT.current = window.setTimeout(() => setPaused(true), 180) }}
       onPointerUp={e => { clearTimeout(holdT.current); if (paused) { setPaused(false); return } const x = e.clientX / window.innerWidth; go(x < 0.33 ? -1 : 1) }}>
       <motion.div className="absolute inset-0" animate={{ background: bgs[i] }} transition={{ duration: 0.6 }} />
-      <div className="kai-ribbon" style={{ top: '18%', background: 'linear-gradient(90deg,transparent,#ff8fa855,#c9b8ff66,transparent)' }} />
-      <div className="kai-ribbon" style={{ top: '66%', background: 'linear-gradient(90deg,transparent,#8fb8ff44,#9be7c455,transparent)', animationDirection: 'alternate-reverse' }} />
+      <div className="kai-ribbon" style={{ top: '18%', background: 'linear-gradient(90deg,transparent,#ff5a4555,#eeedea22,transparent)' }} />
+      <div className="kai-ribbon" style={{ top: '66%', background: 'linear-gradient(90deg,transparent,#8fa8ff44,#4bdc6355,transparent)', animationDirection: 'alternate-reverse' }} />
       <div className="relative mx-auto max-w-[480px] h-full flex flex-col px-5 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))]">
         <div className="flex gap-1">{Array.from({ length: N }, (_, k) => (
           <i key={k} className="flex-1 h-[3px] rounded-full bg-white/25 overflow-hidden"><b className="block h-full bg-white" style={{ width: k < i ? '100%' : k === i ? `${(elapsed / SLIDE_MS) * 100}%` : 0 }} /></i>
@@ -299,7 +301,7 @@ function Kinetic({ text, className = '', delay = 0 }: { text: string; className?
   ))}</span>
 }
 const gradTxt = 'bg-clip-text text-transparent'
-const gradStyle = { backgroundImage: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }
+const gradStyle = { backgroundImage: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }
 
 function SlideFocus({ st }: { st: WeekStory }) {
   const h = Math.floor(st.focus / 60), m = st.focus % 60, d = st.focus - st.focusPrev
@@ -373,7 +375,7 @@ function SlideShare({ st, range }: { st: WeekStory; range: string }) {
       <div className="flex-1" />
       <div className="flex gap-2" onPointerUp={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
         <button onClick={() => save(false)} className="flex-1 h-12 rounded-full glass font-extrabold text-[13px] flex items-center justify-center gap-1.5"><Download size={15} /> Save image</button>
-        <button onClick={() => save(true)} className="flex-1 h-12 rounded-full font-extrabold text-[13px] text-[#1B1430] flex items-center justify-center gap-1.5" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E,#C9B8FF)' }}><Share2 size={15} /> Share</button>
+        <button onClick={() => save(true)} className="flex-1 h-12 rounded-full font-extrabold text-[13px] text-[#191818] flex items-center justify-center gap-1.5" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a,#eeedea)' }}><Share2 size={15} /> Share</button>
       </div>
     </div>
   )
@@ -383,10 +385,10 @@ function SlideShare({ st, range }: { st: WeekStory; range: string }) {
 function drawShareCard(st: WeekStory, range: string) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H
   const x = c.getContext('2d')!
-  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#2a1440'); bg.addColorStop(1, '#0b0a18'); x.fillStyle = bg; x.fillRect(0, 0, W, H)
-  const rib = x.createLinearGradient(0, 0, W, 0); rib.addColorStop(0, '#ff8fa800'); rib.addColorStop(0.5, '#c9b8ff55'); rib.addColorStop(1, '#ff8fa800')
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#240b00'); bg.addColorStop(1, '#12100f'); x.fillStyle = bg; x.fillRect(0, 0, W, H)
+  const rib = x.createLinearGradient(0, 0, W, 0); rib.addColorStop(0, '#ff5a4500'); rib.addColorStop(0.5, '#eeedea55'); rib.addColorStop(1, '#ff5a4500')
   x.save(); x.translate(W / 2, 360); x.rotate(-0.24); x.fillStyle = rib; x.fillRect(-W, -60, W * 2, 120); x.restore()
-  const grad = x.createLinearGradient(80, 0, 700, 0); grad.addColorStop(0, '#FFC79E'); grad.addColorStop(0.5, '#EE789E'); grad.addColorStop(1, '#C9B8FF')
+  const grad = x.createLinearGradient(80, 0, 700, 0); grad.addColorStop(0, '#ff8a44'); grad.addColorStop(0.5, '#e0432a'); grad.addColorStop(1, '#eeedea')
   x.fillStyle = '#ffffffaa'; x.font = '800 34px system-ui'; x.fillText(`MY WEEK · ${range.toUpperCase()}`, 80, 140)
   x.fillStyle = grad; x.font = '900 220px system-ui'; x.fillText(String(st.avgScore), 80, 400)
   x.fillStyle = '#fff'; x.font = '800 56px system-ui'; x.fillText('week score', 80, 480)
@@ -394,7 +396,7 @@ function drawShareCard(st: WeekStory, range: string) {
   st.gems.forEach((g, k) => {
     const cx = gx + k * (gw + 24), cy = 560
     const gg = x.createLinearGradient(cx, cy, cx + gw, cy + gw * 1.15)
-    if (g.tier === 'dull') { gg.addColorStop(0, '#3a3848'); gg.addColorStop(1, '#24222f') } else { gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.4, g.color); gg.addColorStop(1, '#8fb8ff') }
+    if (g.tier === 'dull') { gg.addColorStop(0, '#413f3e'); gg.addColorStop(1, '#2a2827') } else { gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.4, g.color); gg.addColorStop(1, '#8fa8ff') }
     x.fillStyle = gg; x.beginPath(); x.moveTo(cx + gw / 2, cy); x.lineTo(cx + gw, cy + gw * 0.35); x.lineTo(cx + gw * 0.8, cy + gw * 1.15); x.lineTo(cx + gw * 0.2, cy + gw * 1.15); x.lineTo(cx, cy + gw * 0.35); x.closePath(); x.fill()
   })
   const rows: [string, string][] = [['Deep focus', fmtDur(st.focus)], ['Gym days', String(st.gymDays)], ['Calorie target hit', `${st.kcalHit} / ${st.days.length} days`], ['People reached', String(st.calls + st.dms)], ['Gems earned', `${st.earned} (${st.radiant} radiant)`]]

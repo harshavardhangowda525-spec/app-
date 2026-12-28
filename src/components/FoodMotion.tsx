@@ -45,9 +45,9 @@ export function MacroRing({ value, goal, color, label, delay = 0 }: { value: num
 export function LiquidOrb({ score, size = 58 }: { score: number; size?: number }) {
   const good = score >= 6
   const top = `${100 - Math.max(8, Math.min(100, score * 10)) + 6}%`
-  const [a, b] = good ? ['#d6ffe9', '#7fd8ae'] : ['#fff0c8', '#f2c35c']
+  const [a, b] = good ? ['#d9ffe0', '#4bdc63'] : ['#fff0c8', '#f2c35c']
   return (
-    <div className="relative shrink-0 rounded-full overflow-hidden" style={{ width: size, height: size, background: good ? '#0d1f18' : '#221a08', border: `2px solid ${good ? '#9be7c488' : '#ffcf7a88'}`, boxShadow: `0 0 26px ${good ? '#9be7c466' : '#ffcf7a55'}, inset 0 0 14px #000` }}>
+    <div className="relative shrink-0 rounded-full overflow-hidden" style={{ width: size, height: size, background: good ? '#0d1f18' : '#221a08', border: `2px solid ${good ? '#4bdc6388' : '#ffd27a88'}`, boxShadow: `0 0 26px ${good ? '#4bdc6366' : '#ffd27a55'}, inset 0 0 14px #000` }}>
       <motion.div className="kai-liq" style={{ background: `radial-gradient(circle at 50% 0, ${a}99, ${b}88 40%)`, borderRadius: '38%', animationDuration: '5s', animationDirection: 'reverse' }}
         initial={{ top: '100%' }} animate={{ top: `calc(${top} - 4%)` }} transition={{ duration: 2, delay: 0.3, ease: [0.2, 0.8, 0.2, 1] }} />
       <motion.div className="kai-liq" style={{ background: `radial-gradient(circle at 50% 0, ${a}, ${b} 40%)` }}
@@ -85,7 +85,7 @@ export function LandingFx({ title, kcal, photo, target, onDone }: { title: strin
           animate={{
             x: [vw / 2 - 120, vw / 2 - 22, tx - 10], y: [vh - 150, vh - 170, ty - 10],
             width: [240, 44, 20], height: [62, 44, 20], borderRadius: [18, 30, 30], opacity: [1, 1, 1],
-            backgroundColor: ['#ffffff16', '#FF8FA8', '#FFC79E'], boxShadow: ['0 0 0 #0000', '0 0 30px #ff8fa8', '0 0 34px #ffc79e'],
+            backgroundColor: ['#ffffff16', '#ff5a45', '#ff8a44'], boxShadow: ['0 0 0 #0000', '0 0 30px #ff5a45', '0 0 34px #ff8a44'],
           }}
           transition={{ duration: 1.25, times: [0, 0.38, 1], ease: [[0.4, 0, 0.2, 1], [0.6, 0, 0.3, 1]] }}
           onAnimationComplete={() => setLanded(true)}>
@@ -98,7 +98,7 @@ export function LandingFx({ title, kcal, photo, target, onDone }: { title: strin
       {landed && (
         <>
           {[0, 0.12].map((d, i) => (
-            <motion.div key={i} className="absolute rounded-full" style={{ left: tx, top: ty, width: 80, height: 80, marginLeft: -40, marginTop: -40, border: `3px solid ${i ? '#FFC79E' : '#FF8FA8'}` }}
+            <motion.div key={i} className="absolute rounded-full" style={{ left: tx, top: ty, width: 80, height: 80, marginLeft: -40, marginTop: -40, border: `3px solid ${i ? '#ff8a44' : '#ff5a45'}` }}
               initial={{ scale: 0.4, opacity: 1 }} animate={{ scale: 2.6, opacity: 0 }} transition={{ duration: 0.9, delay: d, ease: 'easeOut' }} />
           ))}
           <motion.div className="absolute text-[15px] font-black text-success" style={{ left: tx, top: ty, translateX: '-50%' }}

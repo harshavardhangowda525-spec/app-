@@ -30,7 +30,7 @@ const TickDial = memo(function TickDial({ lit, dim }: { lit: number; dim?: boole
         const on = i < lit
         return (
           <line key={i} x1={C + Math.cos(a) * ri} y1={C + Math.sin(a) * ri} x2={C + Math.cos(a) * ro} y2={C + Math.sin(a) * ro}
-            stroke={on ? lerpColor('#FFC4AE', '#C9B8FF', i / Math.max(1, lit)) : '#fff'}
+            stroke={on ? lerpColor('#ff9a5c', '#eeedea', i / Math.max(1, lit)) : '#fff'}
             strokeOpacity={on ? (dim ? 0.45 : 1) : major ? 0.22 : 0.1} strokeWidth={major ? 2.4 : 1.6} strokeLinecap="round"
             style={{ transition: 'stroke-opacity .4s, stroke .4s' }} />
         )
@@ -39,19 +39,7 @@ const TickDial = memo(function TickDial({ lit, dim }: { lit: number; dim?: boole
   )
 })
 
-function wavePath(width: number, period: number, amp: number) {
-  let d = `M0 ${amp}`
-  for (let x = 0; x <= width; x += 4) d += ` L${x} ${(amp + Math.sin((x / period) * 2 * Math.PI) * amp).toFixed(1)}`
-  return `${d} L${width} 400 L0 400 Z`
-}
-const FRONT = wavePath(400, 100, 12)
-const BACK = wavePath(400, 200, 14)
 
-const PARTICLES = [
-  [46, 150, 3, 0.7, 7, 0], [312, 170, 2, 0.5, 9, 1.2], [330, 300, 3, 0.35, 8, 2.5], [28, 330, 2, 0.45, 10, 0.6], [60, 470, 3, 0.6, 7.5, 3.1],
-  [300, 460, 2, 0.7, 8.5, 1.8], [250, 128, 2, 0.4, 9.5, 4], [96, 120, 2, 0.35, 6.5, 2.2], [340, 400, 2, 0.3, 11, 0.3], [20, 240, 2, 0.3, 9, 5],
-  [150, 470, 2, 0.45, 8, 3.6], [205, 105, 2, 0.5, 10, 1],
-] as const
 
 type Phase = 'ready' | 'running' | 'paused' | 'complete'
 
@@ -120,7 +108,7 @@ export default function Focus() {
   const minuteIdx = Math.min(planned, Math.floor(elapsedMs / 60000) + 1)
   const litTicks = phase === 'ready' ? 0 : Math.round(frac * 60)
   const endsAt = active && !active.pausedAt ? new Date(now.getTime() + remaining) : null
-  const liquidDark = frac > 0.55
+  const level = 0.1 + frac * 0.9
   const calm = phase === 'paused'
   const immersive = phase === 'running' || phase === 'paused'
   const midRef = useRef<HTMLDivElement>(null)
@@ -139,24 +127,12 @@ export default function Focus() {
     <>
     <div className={`relative -mx-4 px-4 flex flex-col overflow-hidden ${calm || reduced ? 'paused-anim' : ''} ${reduced ? 'reduce-motion' : ''}`}
       style={{ minHeight: immersive ? 'calc(100dvh - max(12px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)))' : 'calc(100dvh - max(12px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom)) - 74px)' }}>
-      {/* Particles */}
-      <div className="pointer-events-none absolute inset-0" style={{ opacity: phase === 'ready' ? 0.55 : calm ? 0.25 : 1, transition: 'opacity .6s' }}>
-        {PARTICLES.map(([x, y, r, o, d, delay], i) => (
-          <span key={i} className="absolute rounded-full anim-drift"
-            style={{
-              left: `${(x / 360) * 100}%`, top: y, width: r * (phase === 'complete' ? 3.2 : 2), height: r * (phase === 'complete' ? 3.2 : 2),
-              background: i % 3 ? '#FFC4AE' : '#C9B8FF', boxShadow: '0 0 6px rgba(255,180,160,.8)',
-              ['--o' as string]: o, ['--d' as string]: `${d}s`, ['--delay' as string]: `${delay}s`,
-            }} />
-        ))}
-      </div>
-
       {/* Top zone: header + status chips */}
       <div className="relative flex-none flex flex-col gap-3" style={{ height: ZONE }}>
       <div className="relative flex items-center justify-between pt-2">
         <motion.button whileTap={{ scale: 0.9 }} onClick={() => setTab('today')} aria-label="Minimise" className="glass grid place-items-center size-9 rounded-full"><ChevronDown size={16} /></motion.button>
         <button className="text-center" onClick={() => phase === 'ready' && setPickOpen(true)}>
-          <div className="text-[10px] font-bold tracking-[.18em] text-ink-3">{phase === 'ready' ? 'FOCUS' : 'DEEP FOCUS'}</div>
+          <div className="text-[10px] font-bold text-ink-2">{phase === 'ready' ? 'Focus' : 'Deep focus'}</div>
           <div className="flex items-center justify-center gap-1.5 text-sm font-bold max-w-[220px]">
             <span className={`size-1.5 rounded-full bg-peach shrink-0 ${phase === 'running' ? 'shadow-[0_0_6px_#FFB59A]' : 'opacity-40'}`} />
             <span className="truncate">{label}</span>
@@ -178,15 +154,15 @@ export default function Focus() {
       </div>
 
       {/* Middle zone: the dial, centred and scaled to fit */}
-      <div ref={midRef} className="relative flex-1 min-h-0">
+      <div data-nosnow ref={midRef} className="relative flex-1 min-h-0">
       {/* absolute so the 300px dial never stretches the layout; scale fits it to the zone */}
       <div className="absolute left-1/2 top-1/2" style={{ width: DIAL, height: DIAL, transform: `translate(-50%, -50%) scale(${dialScale})`, transition: 'transform .45s cubic-bezier(.2,.8,.2,1)' }}>
         <div className="absolute anim-breathe rounded-full pointer-events-none"
           style={{
             inset: phase === 'complete' ? -80 : -50, opacity: phase === 'ready' ? 0.7 : calm ? 0.25 : 1, transition: 'opacity .6s, inset .8s',
             background: phase === 'complete'
-              ? 'radial-gradient(circle, rgba(201,184,255,.45), rgba(255,158,158,.18) 50%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(255,153,140,.34), rgba(184,115,255,.16) 45%, transparent 70%)',
+              ? 'radial-gradient(circle, rgba(238,237,234,.45), rgba(255,110,50,.18) 50%, transparent 70%)'
+              : 'radial-gradient(circle, rgba(255,110,50,.34), rgba(216,50,47,.16) 45%, transparent 70%)',
           }} />
         {phase === 'complete' && !reduced && [0, 0.6, 1.2].map(d => (
           <span key={d} className="absolute inset-0 rounded-full border-[1.5px] border-lavender/50 anim-ring-out" style={{ animationDelay: `${d}s` }} />
@@ -194,60 +170,50 @@ export default function Focus() {
         <svg width={DIAL} height={DIAL} className="absolute inset-0 overflow-visible">
           <defs>
             <linearGradient id="arcG" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#FFC4AE" /><stop offset=".6" stopColor="#FF9EA8" /><stop offset="1" stopColor="#C9B8FF" />
+              <stop offset="0" stopColor="#ff9a5c" /><stop offset=".6" stopColor="#ff7a4a" /><stop offset="1" stopColor="#eeedea" />
             </linearGradient>
-            <radialGradient id="halo"><stop offset="0" stopColor="#FFD9CC" stopOpacity=".85" /><stop offset="1" stopColor="#FF9A9A" stopOpacity="0" /></radialGradient>
+            <radialGradient id="halo"><stop offset="0" stopColor="#ffd9bf" stopOpacity=".85" /><stop offset="1" stopColor="#ff7a4a" stopOpacity="0" /></radialGradient>
           </defs>
           <TickDial lit={litTicks} dim={calm} />
           <circle cx={C} cy={C} r={ARC_R} fill="none" stroke="#fff" strokeOpacity=".07" strokeWidth="3" />
           <circle cx={C} cy={C} r={ARC_R} fill="none" stroke="url(#arcG)" strokeWidth="5" strokeLinecap="round"
             strokeDasharray={2 * Math.PI * ARC_R} strokeDashoffset={2 * Math.PI * ARC_R * (1 - frac)}
             transform={`rotate(-90 ${C} ${C})`} opacity={phase === 'ready' ? 0 : calm ? 0.35 : 1}
-            style={{ transition: 'stroke-dashoffset 1s linear, opacity .5s', filter: 'drop-shadow(0 0 6px rgba(255,140,150,.6))' }} />
+            style={{ transition: 'stroke-dashoffset 1s linear, opacity .5s', filter: 'drop-shadow(0 0 6px rgba(255,110,50,.6))' }} />
           {/* comet */}
           <g style={{ transform: `rotate(${frac * 360}deg)`, transformOrigin: `${C}px ${C}px`, transition: phase === 'running' ? 'transform 1s linear' : 'transform .8s cubic-bezier(.2,.8,.2,1)' }}>
             <circle cx={C} cy={C - ARC_R} r="15" fill="url(#halo)" className={phase === 'running' ? 'anim-heartbeat' : ''} style={{ transformOrigin: `${C}px ${C - ARC_R}px`, opacity: calm ? 0 : 1 }} />
-            <circle cx={C} cy={C - ARC_R} r="5" fill="#fff" opacity={calm ? 0.4 : 1} style={{ filter: 'drop-shadow(0 0 6px #FFC0B4)' }} />
+            <circle cx={C} cy={C - ARC_R} r="5" fill="#fff" opacity={calm ? 0.4 : 1} style={{ filter: 'drop-shadow(0 0 6px #ffc29a)' }} />
           </g>
         </svg>
 
-        {/* Liquid orb */}
+        {/* Snow globe: snow settles as the session goes on */}
+        <div className="absolute" style={{ width: 128, height: 26, left: C - 64, top: C + ORB / 2 - 12, borderRadius: '10px 10px 16px 16px', background: 'linear-gradient(90deg,#6d1a16,#d8322f 35%,#a92224 70%,#5a1411)' }} />
         <div className="absolute rounded-full overflow-hidden"
           style={{
             width: ORB, height: ORB, left: C - ORB / 2, top: C - ORB / 2,
-            background: 'linear-gradient(180deg,#2a1f45,#120f1f)', border: '1px solid rgb(255 255 255 / .1)',
-            boxShadow: 'inset 0 2px 18px rgba(204,184,255,.18)',
+            background: 'radial-gradient(circle at 34% 24%, #575350, #262322 48%, #1d2028)', boxShadow: 'inset 0 0 0 1.5px rgb(255 255 255 / .28)',
           }}>
-          <div className="absolute inset-x-0 h-[110%]" style={{ top: `${(1 - Math.max(0.03, frac)) * 100 - 3.5}%`, transition: 'top 1.2s cubic-bezier(.3,1.4,.5,1)', opacity: calm ? 0.55 : 1 }}>
-            <div className="absolute top-0 left-0 h-full w-[200%] anim-waveR" style={{ marginTop: -4 }}>
-              <svg viewBox="0 0 400 400" preserveAspectRatio="none" className="w-full h-full">
-                <defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C9B8FF" stopOpacity=".6" /><stop offset="1" stopColor="#8C6BF2" stopOpacity=".35" /></linearGradient></defs>
-                <path d={BACK} fill="url(#wb)" />
-              </svg>
-            </div>
-            <div className="absolute top-0 left-0 h-full w-[200%] anim-waveL">
-              <svg viewBox="0 0 400 400" preserveAspectRatio="none" className="w-full h-full">
-                <defs><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFC8A8" /><stop offset=".5" stopColor="#FF9EA6" /><stop offset="1" stopColor="#E66E9C" /></linearGradient></defs>
-                <path d={FRONT} fill="url(#wf)" />
-              </svg>
-            </div>
-          </div>
-          <div className="absolute left-6 top-3 w-[120px] h-[60px] rounded-full rotate-[18deg]" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,.14), transparent)' }} />
+          <div className="snowfill absolute -inset-x-3 bottom-0" style={{ height: `${level * 100}%`, borderRadius: level > 0.9 ? 0 : '55% 45% 0 0 / 20px 13px 0 0', transition: 'height 1.2s cubic-bezier(.2,.8,.2,1)', opacity: calm ? 0.7 : 1 }} />
+          <div className="absolute left-6 top-3 w-[110px] h-[54px] rounded-full rotate-[18deg]" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,.2), transparent)' }} />
         </div>
 
-        {/* Readout */}
-        <div className="absolute inset-0 grid place-items-center pointer-events-none">
-          <div className="text-center -mt-2">
-            <div className={`text-[10px] font-bold tracking-[.16em] ${phase === 'paused' ? 'text-warning' : liquidDark ? 'text-on-peach' : 'text-lavender'}`}>
-              {phase === 'ready' ? `READY · ${planned} MIN` : phase === 'paused' ? 'PAUSED' : phase === 'complete' ? 'SESSION COMPLETE' : `MINUTE ${minuteIdx} / ${planned}`}
+        {/* Readout, drawn twice: light on the glass, dark where the snow has risen behind it */}
+        {[false, true].map(dark => (
+        <div key={String(dark)} aria-hidden={dark} className="absolute inset-0 grid place-items-center pointer-events-none"
+          style={dark ? { clipPath: `inset(${C + ORB / 2 - level * ORB + 6}px 0 0 0)`, transition: 'clip-path 1.2s cubic-bezier(.2,.8,.2,1)' } : undefined}>
+          <div className={`text-center -mt-2 ${dark ? 'text-[#1d1c1c]' : 'text-white'}`}>
+            <div className="text-[13px] font-semibold opacity-80">
+              {phase === 'ready' ? `Ready · ${planned} min` : phase === 'paused' ? 'Paused' : phase === 'complete' ? 'Session complete' : `Minute ${minuteIdx} of ${planned}`}
             </div>
             <Digits text={phase === 'complete' ? `${done?.actualMinutes ?? planned}:00` : fmtTimer(phase === 'ready' ? totalMs : remaining)}
               className={phase === 'paused' ? 'anim-pulse-soft' : ''} />
-            <div className={`text-[11px] font-semibold ${liquidDark ? 'text-on-peach/70' : 'text-white/60'}`}>
+            <div className="text-[13px] opacity-75">
               {phase === 'ready' ? 'tap play to begin' : phase === 'paused' ? 'tap play to resume' : phase === 'complete' ? `minutes of ${done?.category === 'Education' ? 'deep study' : 'deep focus'}` : 'remaining'}
             </div>
           </div>
         </div>
+        ))}
       </div>
 
       </div>
@@ -258,7 +224,7 @@ export default function Focus() {
           <div className="flex justify-center gap-1.5">
             {PRESETS.map(m => (
               <motion.button key={m} whileTap={{ scale: 0.92 }} onClick={() => setDraft(d => ({ ...d, minutes: m }))}
-                className={`h-9 px-3 rounded-full text-[13px] font-bold ${draft.minutes === m ? 'peach-grad text-white shadow-[0_6px_16px_rgba(255,140,150,.45)]' : 'glass text-ink-2'}`}>{m}m</motion.button>
+                className={`h-9 px-3 rounded-full text-[13px] font-bold ${draft.minutes === m ? 'peach-grad text-white shadow-[0_6px_16px_rgba(255,110,50,.45)]' : 'glass text-ink-2'}`}>{m}m</motion.button>
             ))}
             <motion.button whileTap={{ scale: 0.92 }} onClick={() => setCustomOpen(true)}
               className={`h-9 px-3 rounded-full text-[13px] font-bold ${!PRESETS.includes(draft.minutes) ? 'peach-grad text-white' : 'glass text-ink-2'}`}>
@@ -273,7 +239,7 @@ export default function Focus() {
                 return (
                   <div key={q} className="flex-1 h-1.5 rounded-full bg-white/8 overflow-hidden">
                     <div className={`h-full rounded-full ${phase === 'complete' ? 'lav-grad' : 'peach-grad'}`}
-                      style={{ width: `${f * 100}%`, transition: 'width 1s linear', boxShadow: f ? '0 0 6px rgba(255,140,150,.6)' : undefined }} />
+                      style={{ width: `${f * 100}%`, transition: 'width 1s linear', boxShadow: f ? '0 0 6px rgba(255,110,50,.6)' : undefined }} />
                   </div>
                 )
               })}
@@ -296,13 +262,13 @@ export default function Focus() {
           )}
           <div className="relative size-[88px] grid place-items-center">
             <span className={`pointer-events-none absolute inset-0 rounded-full ${phase === 'running' ? 'anim-spin-slow' : ''}`}
-              style={{ padding: 2, background: 'conic-gradient(#FFC4AE, #C9B8FF, #FFC4AE)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))', opacity: calm ? 0.3 : 1 }} />
+              style={{ padding: 2, background: 'conic-gradient(#ff9a5c, #eeedea, #ff9a5c)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))', opacity: calm ? 0.3 : 1 }} />
             <motion.button whileTap={{ scale: 0.9 }} transition={spring} aria-label={phase === 'running' ? 'Pause' : phase === 'complete' ? 'Done' : 'Start'}
               onClick={() => phase === 'ready' ? start() : phase === 'running' ? pauseFocus() : phase === 'paused' ? resumeFocus() : setDone(null)}
-              className={`size-[76px] rounded-full grid place-items-center shadow-[0_10px_30px_rgba(255,150,150,.45)] ${phase === 'complete' ? 'bg-lavender' : 'bg-white'}`}>
+              className={`size-[76px] rounded-full grid place-items-center shadow-[0_10px_30px_rgba(255,110,50,.45)] ${phase === 'complete' ? 'bg-lavender' : 'bg-white'}`}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span key={phase} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ duration: 0.18 }}>
-                  {phase === 'running' ? <Pause size={26} fill="#2A1420" color="#2A1420" /> : phase === 'complete' ? <Check size={28} strokeWidth={2.6} color="#1B1430" /> : <Play size={26} fill="#2A1420" color="#2A1420" className="ml-1" />}
+                  {phase === 'running' ? <Pause size={26} fill="#240b00" color="#240b00" /> : phase === 'complete' ? <Check size={28} strokeWidth={2.6} color="#191818" /> : <Play size={26} fill="#240b00" color="#240b00" className="ml-1" />}
                 </motion.span>
               </AnimatePresence>
             </motion.button>
@@ -369,8 +335,8 @@ function fmtTimer(ms: number) {
 /** Odometer-style digits: only the changed character rolls. */
 function Digits({ text, className = '' }: { text: string; className?: string }) {
   return (
-    <div className={`flex justify-center font-extrabold text-white tracking-[-0.04em] leading-none my-1 tabular-nums ${className}`}
-      style={{ fontSize: text.length > 5 ? 44 : 52, textShadow: '0 4px 12px rgba(90,30,60,.25)' }}>
+    <div className={`flex justify-center font-extrabold tracking-[-0.04em] leading-none my-1 tabular-nums ${className}`}
+      style={{ fontSize: text.length > 5 ? 44 : 52 }}>
       {text.split('').map((ch, i) => (
         <span key={i} className="relative inline-block overflow-hidden" style={{ width: ch === ':' ? '0.32em' : '0.62em', height: '1.1em' }}>
           <AnimatePresence initial={false}>
@@ -398,7 +364,7 @@ function HoldToFinish({ onFinish, disabled }: { onFinish: () => void; disabled?:
     <button aria-label="Hold to finish" disabled={disabled} onPointerDown={startHold} onPointerUp={stop} onPointerLeave={stop} onContextMenu={e => e.preventDefault()}
       className="relative glass grid place-items-center size-[54px] rounded-full disabled:opacity-35 select-none touch-none">
       <svg className="absolute inset-0 -rotate-90" viewBox="0 0 54 54">
-        <circle cx="27" cy="27" r="25" fill="none" stroke="#C9B8FF" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={157}
+        <circle cx="27" cy="27" r="25" fill="none" stroke="#eeedea" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={157}
           style={{ strokeDashoffset: holding ? 0 : 157, transition: holding ? 'stroke-dashoffset .9s linear' : 'stroke-dashoffset .2s' }} />
       </svg>
       <Check size={20} className="text-lavender" />

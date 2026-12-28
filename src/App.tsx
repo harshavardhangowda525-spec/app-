@@ -3,7 +3,7 @@ import { BarChart3, Briefcase, CalendarCheck2, HeartPulse, LayoutGrid, Timer } f
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { CompletionOverlay } from './components/Tasks'
 import { spring } from './components/ui'
-import { useDay, useNow, useReducedMotion } from './lib/hooks'
+import { useDay, useNow, useReducedMotion, useWide } from './lib/hooks'
 import { planNotices, syncNotifications } from './lib/notify'
 import { usePushSync } from './lib/push'
 import { applyDeepLink } from './store/deeplink'
@@ -14,6 +14,10 @@ import { useStore } from './store/useStore'
 import Today from './screens/Today'
 import { noteActivity } from './lib/sleepWeb'
 import { startCloudSync } from './lib/cloud'
+import { SnowSheet, SnowStage, StringLights, useSnow } from './winter/Stage'
+import { Greeting } from './components/Greeting'
+import { QuickAdd, TopBar } from './components/HomePanels'
+import { SideMenu } from './components/SideMenu'
 
 const Focus = lazy(() => import('./screens/Focus'))
 const Business = lazy(() => import('./screens/Business'))
@@ -58,8 +62,12 @@ export default function App() {
   const reduced = useReducedMotion()
   const activeFocus = useStore(s => s.activeFocus)
   const immersive = tab === 'focus' && !!activeFocus && !page
+  const wide = useWide()
+  const snowOn = useSnow(s => s.on)
+  const now = useNow(60000)
   const pushOn = usePushSync()
   useNotificationSync(pushOn)
+  useEffect(() => { window.scrollTo(0, 0) }, [tab, page])
   useEffect(() => { if (hydrated) startCloudSync() }, [hydrated])
   useEffect(() => {
     if (!hydrated) return
@@ -86,31 +94,45 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <div className={`ambient min-h-full ${reduced ? 'reduce-motion' : ''}`}>
-        <main className={`mx-auto max-w-[480px] px-4 pt-[max(12px,env(safe-area-inset-top))] ${immersive ? 'pb-[max(16px,env(safe-area-inset-bottom))]' : 'pb-32'}`}>
+      <div className={`ambient min-h-full ${reduced ? 'reduce-motion' : ''} ${snowOn ? '' : 'no-snow'}`}>
+        <SnowStage reduced={reduced} pageKey={key} />
+        <StringLights />
+        <SnowSheet />
+        <div data-snowzone className={wide ? 'mx-auto max-w-[1480px] grid grid-cols-[256px_minmax(0,1fr)] gap-8 px-7 pt-[72px] pb-16' : ''}>
+        {wide && (
+          <aside className="flex flex-col">
+            <div className="h-11 flex items-center text-[21px] font-semibold">Kairo</div>
+            <div className="mt-4 mb-5"><Greeting now={now} /></div>
+            <SideMenu />
+            <div className="mt-[136px]"><QuickAdd hero /></div>
+          </aside>
+        )}
+        <main className={wide ? 'min-w-0' : `mx-auto max-w-[480px] px-4 pt-[calc(58px+env(safe-area-inset-top))] ${immersive ? 'pb-[max(16px,env(safe-area-inset-bottom))]' : 'pb-32'}`}>
+          {wide && <TopBar />}
           {/* Entrance-only transition: exit animations + shared layoutIds can stall AnimatePresence, so pages swap instantly and fade/slide in. */}
-          <motion.div key={key}
+          <motion.div key={key} className={!wide || key === 'today' ? '' : key === 'focus' ? 'max-w-[480px] mx-auto' : 'desk-cols'}
             initial={reduced ? { opacity: 0 } : { opacity: 0, x: page ? 24 * dir : 0, y: page ? 0 : 8 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
             transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}>
             <Suspense fallback={<div className="h-[60vh]" />}><Screen /></Suspense>
           </motion.div>
         </main>
+        </div>
 
         {activeFocus && tab !== 'focus' && <FocusPill />}
 
         <AnimatePresence>
-          {!immersive && (
+          {!immersive && !wide && (
             <motion.nav initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={spring}
               className="fixed z-40 left-1/2 -translate-x-1/2 bottom-[max(14px,env(safe-area-inset-bottom))] w-[calc(100%-24px)] max-w-[456px]">
-              <div className="flex items-center justify-between rounded-[32px] px-1.5 h-16 bg-[#14142a]/95 border border-white/8 shadow-[0_12px_32px_rgba(0,0,0,.45)]">
+              <div className="flex items-center justify-between rounded-[32px] px-1.5 h-16 bg-[#262424] border border-white/8 shadow-[0_12px_32px_rgba(0,0,0,.45)]">
                 {TABS.map(({ t, l, I }) => {
                   const on = tab === t && !page || (t === 'more' && !!page)
                   return (
                     <button key={t} onClick={() => setTab(t)} className="relative flex-1 h-[52px] flex flex-col items-center justify-center gap-[3px]" aria-label={l}>
-                      {on && <motion.span layoutId="nav-pill" transition={spring} className="absolute inset-x-1 inset-y-0 rounded-[22px] bg-white/8" />}
-                      <I size={19} strokeWidth={2} className={`relative ${on ? 'text-peach' : 'text-ink-2'}`} />
-                      <span className={`relative text-[10px] ${on ? 'font-bold text-ink' : 'font-medium text-ink-2'}`}>{l}</span>
+                      {on && <motion.span layoutId="nav-pill" transition={spring} className="absolute inset-x-0 inset-y-0 rounded-[26px] bg-[#eeedea]" />}
+                      <I size={19} strokeWidth={2} className={`relative ${on ? 'text-[#191818]' : 'text-ink-2'}`} />
+                      <span className={`relative text-[11px] ${on ? 'font-semibold text-[#191818]' : 'text-ink-2'}`}>{l}</span>
                     </button>
                   )
                 })}
@@ -146,7 +168,7 @@ function FocusPill() {
   const left = f.plannedMinutes * 60000 - ((f.pausedAt ?? now.getTime()) - f.startedAt - f.pausedTotalMs)
   return (
     <motion.button initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} onClick={() => setTab('focus')}
-      className="fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(max(14px,env(safe-area-inset-bottom))+76px)] flex items-center gap-2 rounded-full pl-2 pr-4 h-10 peach-grad text-on-peach shadow-[0_8px_24px_rgba(255,140,150,.4)]">
+      className="fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(max(14px,env(safe-area-inset-bottom))+76px)] flex items-center gap-2 rounded-full pl-2 pr-4 h-10 peach-grad text-on-peach shadow-[0_8px_24px_rgba(255,110,50,.4)]">
       <span className="size-6 rounded-full bg-white/50 grid place-items-center"><Timer size={14} /></span>
       <span className="text-xs font-bold max-w-[140px] truncate">{f.label}</span>
       <span className="text-xs font-extrabold tabular-nums">{f.pausedAt ? 'Paused' : fmtClock(Math.max(0, left))}</span>

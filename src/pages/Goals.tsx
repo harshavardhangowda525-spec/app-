@@ -62,7 +62,7 @@ function GoalSheet({ g, onClose }: { g: QuarterGoal | null; onClose: () => void 
           <div className="space-y-1.5">
             {f.milestones.map(m => (
               <div key={m.id} className="flex items-center gap-2 glass rounded-xl px-3 py-2">
-                <button onClick={() => setF({ ...f, milestones: f.milestones.map(x => (x.id === m.id ? { ...x, done: !x.done } : x)) })} className={`size-5 rounded-md grid place-items-center border ${m.done ? 'bg-lavender border-lavender' : 'border-white/25'}`}>{m.done && <Check size={12} strokeWidth={3} color="#1B1430" />}</button>
+                <button onClick={() => setF({ ...f, milestones: f.milestones.map(x => (x.id === m.id ? { ...x, done: !x.done } : x)) })} className={`size-5 rounded-md grid place-items-center border ${m.done ? 'bg-lavender border-lavender' : 'border-white/25'}`}>{m.done && <Check size={12} strokeWidth={3} color="#191818" />}</button>
                 <span className={`flex-1 text-sm ${m.done ? 'line-through text-ink-3' : ''}`}>{m.title}</span>
                 <button onClick={() => setF({ ...f, milestones: f.milestones.filter(x => x.id !== m.id) })} aria-label="Remove"><Trash2 size={13} className="text-ink-3" /></button>
               </div>

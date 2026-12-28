@@ -31,14 +31,14 @@ export function LateBanner({ items, now }: { items: ActivityInstance[]; now: Dat
       <AnimatePresence>
         {b.min >= 10 && (
           <motion.div initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
-            className="rounded-[20px] p-3.5 border border-danger/40" style={{ background: 'linear-gradient(135deg,#ff8a8a26,#ffcf7a12)' }}>
+            className="rounded-[20px] p-3.5 border border-danger/40" style={{ background: 'linear-gradient(135deg,#ff8a8a26,#ffd27a12)' }}>
             <div className="flex items-center justify-between gap-2">
               <b className="text-[13px] text-danger">⏱ Running {fmtDur(b.min)} behind</b>
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-danger/15 text-danger shrink-0">{b.item?.title}</span>
             </div>
             <div className="text-[11px] text-ink-2 mt-0.5">“{b.item?.title}” should have started at {fmt12(b.item!.start)}.</div>
-            <motion.button whileTap={{ scale: 0.97 }} onClick={() => setOpen(true)} className="w-full h-10 mt-2.5 rounded-full font-extrabold text-[13px] text-[#1B1430] flex items-center justify-center gap-1.5"
-              style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}><Zap size={15} fill="currentColor" /> Re-plan my day</motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => setOpen(true)} className="w-full h-10 mt-2.5 rounded-full font-extrabold text-[13px] text-[#191818] flex items-center justify-center gap-1.5"
+              style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}><Zap size={15} fill="currentColor" /> Re-plan my day</motion.button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -120,18 +120,18 @@ export function MorningBriefing() {
   const first = tpl.blocks.filter(b => b.end && toMin(b.start) >= nowM()).sort((a, b) => toMin(a.start) - toMin(b.start))[0]
   const chunks = data.deadlines.filter(d => !d.done).flatMap(d => d.chunks.filter(c => c.date === today && !c.done).map(c => ({ d, c })))
   return createPortal(
-    <motion.div className="fixed inset-0 z-[57] bg-[#0A0A12] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div data-cover className="fixed inset-0 z-[57] bg-[#0b0a0a] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="mx-auto max-w-[480px] px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] min-h-full flex flex-col">
-        <div className="relative h-[140px] rounded-[24px] overflow-hidden" style={{ background: 'linear-gradient(180deg,#3b2a5c,#e9876f 125%)' }}>
-          <motion.div className="absolute left-1/2 -bottom-12 size-[120px] -ml-[60px] rounded-full" style={{ background: 'radial-gradient(circle,#ffe0a8,#ffb59a 60%,#ff8fa800 72%)' }}
+        <div className="relative h-[140px] rounded-[24px] overflow-hidden" style={{ background: 'linear-gradient(180deg,#3e3c3b,#e9876f 125%)' }}>
+          <motion.div className="absolute left-1/2 -bottom-12 size-[120px] -ml-[60px] rounded-full" style={{ background: 'radial-gradient(circle,#ffe0a8,#ff7a38 60%,#ff5a4500 72%)' }}
             initial={{ y: 50 }} animate={{ y: 0 }} transition={{ duration: 2.2, ease: [0.2, 0.8, 0.2, 1] }} />
           <div className="absolute left-4 top-3.5"><div className="text-[10px] font-extrabold tracking-[.13em] text-white/70 uppercase">{weekdayShort(today)} · {prettyDate(today)}</div><div className="text-[22px] font-extrabold tracking-tight">Rise &amp; grind ☀️</div></div>
           <button onClick={close} aria-label="Close" className="absolute right-3 top-3 size-8 rounded-full bg-black/30 grid place-items-center"><X size={15} /></button>
         </div>
         <div className="grid grid-cols-2 gap-2 mt-3">
-          {[[sleep ? String(sleep.score) : '—', sleep ? `SLEEP · ${fmtDur(sleep.asleepMin)}` : 'SLEEP · not logged', '#8FB8FF'],
-            [t ? t.kcal.toLocaleString('en-IN') : '—', t ? `KCAL · ${t.protein} g protein` : 'KCAL · set body stats', '#FFB59A'],
-            [String(fu), 'CLIENT FOLLOW-UPS', '#9BE7C4'], [String(carried + chunks.length), carried ? 'CARRIED + DEADLINE WORK' : 'DEADLINE CHUNKS TODAY', '#FFCF7A']].map(([v, l, c], i) => (
+          {[[sleep ? String(sleep.score) : '—', sleep ? `SLEEP · ${fmtDur(sleep.asleepMin)}` : 'SLEEP · not logged', '#8fa8ff'],
+            [t ? t.kcal.toLocaleString('en-IN') : '—', t ? `KCAL · ${t.protein} g protein` : 'KCAL · set body stats', '#ff7a38'],
+            [String(fu), 'CLIENT FOLLOW-UPS', '#4bdc63'], [String(carried + chunks.length), carried ? 'CARRIED + DEADLINE WORK' : 'DEADLINE CHUNKS TODAY', '#ffd27a']].map(([v, l, c], i) => (
             <motion.div key={l} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.07 }} className="rounded-[16px] p-2.5 bg-white/[.04] border border-white/10">
               <b className="block text-[20px] tracking-tight" style={{ color: c }}>{v}</b><span className="text-[9.5px] font-bold text-ink-2">{l}</span>
             </motion.div>
@@ -149,7 +149,7 @@ export function MorningBriefing() {
         {chunks.length > 0 && <div className="glass rounded-[14px] px-3 py-2 mt-2 text-[11px] text-ink-2">📚 {chunks.map(x => `${x.d.title} · ${fmtDur(x.c.min)}`).join(' · ')}</div>}
         {first && <div className="glass rounded-[14px] px-3 py-2 mt-2 text-[11px] text-ink-2">📌 First block: <b className="text-ink">{first.title} {fmt12(first.start)}</b></div>}
         <div className="flex-1" />
-        <motion.button whileTap={{ scale: 0.97 }} onClick={close} className="w-full h-12 mt-4 rounded-full font-extrabold text-[#1B1430]" style={{ background: 'linear-gradient(90deg,#FFC79E,#EE789E)' }}>Start my day →</motion.button>
+        <motion.button whileTap={{ scale: 0.97 }} onClick={close} className="w-full h-12 mt-4 rounded-full font-extrabold text-[#191818]" style={{ background: 'linear-gradient(90deg,#ff8a44,#e0432a)' }}>Start my day →</motion.button>
       </div>
     </motion.div>,
     document.body,
@@ -171,7 +171,7 @@ export function ShutdownCard({ items }: { items: ActivityInstance[] }) {
   return (
     <>
       <motion.button initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.98 }} onClick={() => setOpen(true)}
-        className="w-full text-left rounded-[22px] p-4 flex items-center gap-3" style={{ background: 'linear-gradient(140deg,#1f2a5a,#120f2a)', border: '1px solid rgb(201 184 255 / .3)' }}>
+        className="w-full text-left rounded-[22px] p-4 flex items-center gap-3" style={{ background: 'linear-gradient(140deg,#353332,#1a1817)', border: '1px solid rgb(238 237 234 / .3)' }}>
         <div className="size-11 rounded-2xl grid place-items-center bg-lavender/15 shrink-0"><Moon size={20} className="text-lavender" /></div>
         <div className="flex-1"><div className="text-sm font-bold">Shut down the day</div><div className="text-[11px] text-ink-2">2 minutes · wrap up, plan tomorrow, good night</div></div>
         <ArrowRight size={16} className="text-lavender" />
@@ -213,8 +213,8 @@ function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: 
     goodNight(); navigator.vibrate?.([20, 40, 20]); onClose(true)
   }
   return createPortal(
-    <motion.div className="fixed inset-0 z-[57] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      style={{ background: 'radial-gradient(120% 50% at 50% -5%,#1f2a5a,transparent 60%),#080a14' }}>
+    <motion.div data-cover className="fixed inset-0 z-[57] overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+      style={{ background: 'radial-gradient(120% 50% at 50% -5%,#353332,transparent 60%),#100e0d' }}>
       {Array.from({ length: 14 }, (_, i) => <motion.i key={i} className="absolute size-[2px] rounded-full bg-white" style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 40}%` }} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 2 + (i % 3), repeat: Infinity, delay: i * 0.2 }} />)}
       <div className="relative mx-auto max-w-[480px] px-4 pt-[max(18px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] min-h-full flex flex-col">
         <div className="flex items-start justify-between">
@@ -222,7 +222,7 @@ function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: 
             <div className="text-[22px] font-extrabold tracking-tight">{['How did today go?', 'Set up tomorrow', 'One line about today'][step]}</div></div>
           <button onClick={() => onClose()} aria-label="Close" className="size-9 rounded-full glass grid place-items-center"><X size={16} /></button>
         </div>
-        <div className="flex gap-1 justify-center mt-3">{[0, 1, 2].map(i => <motion.i key={i} className="h-1 rounded-full" animate={{ width: i === step ? 28 : 16, background: i <= step ? '#C9B8FF' : '#ffffff1a' }} />)}</div>
+        <div className="flex gap-1 justify-center mt-3">{[0, 1, 2].map(i => <motion.i key={i} className="h-1 rounded-full" animate={{ width: i === step ? 28 : 16, background: i <= step ? '#eeedea' : '#ffffff1a' }} />)}</div>
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }} className="mt-4 flex-1">
             {step === 0 && (
@@ -230,7 +230,7 @@ function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: 
                 <div className="flex items-center gap-3">
                   <div className="relative size-[80px]">
                     <svg viewBox="0 0 76 76" className="size-full -rotate-90"><circle cx="38" cy="38" r="31" fill="none" stroke="#ffffff12" strokeWidth="8" />
-                      <motion.circle cx="38" cy="38" r="31" fill="none" stroke="#9BE7C4" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - pct / 100) }} transition={{ duration: 1.4 }} /></svg>
+                      <motion.circle cx="38" cy="38" r="31" fill="none" stroke="#4bdc63" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - pct / 100) }} transition={{ duration: 1.4 }} /></svg>
                     <b className="absolute inset-0 grid place-items-center text-[18px]">{pct}%</b>
                   </div>
                   <div className="text-[11.5px] text-ink-2"><b className="text-ink text-[14px] block">{done} of {elig} blocks</b>Focus {fmtDur(focus)} · {calls} calls · {kcal.toLocaleString('en-IN')} kcal</div>
@@ -280,7 +280,7 @@ function ShutdownFlow({ items, onClose }: { items: ActivityInstance[]; onClose: 
         </AnimatePresence>
         <div className="flex gap-2 pt-4">
           {step > 0 && <Pill className="flex-1 h-12" onClick={() => setStep(step - 1)}>← Back</Pill>}
-          <motion.button whileTap={{ scale: 0.97 }} onClick={next} className="flex-[1.6] h-12 rounded-full font-extrabold text-[#1B1430]" style={{ background: 'linear-gradient(90deg,#C9B8FF,#FFB59A)' }}>
+          <motion.button whileTap={{ scale: 0.97 }} onClick={next} className="flex-[1.6] h-12 rounded-full font-extrabold text-[#191818]" style={{ background: 'linear-gradient(90deg,#eeedea,#ff7a38)' }}>
             {step === 0 ? 'Next: plan tomorrow →' : step === 1 ? 'Next: one line →' : 'Done · Good night 🌙'}
           </motion.button>
         </div>
@@ -307,7 +307,7 @@ export function EnergySwapCard({ items, now }: { items: ActivityInstance[]; now:
   if (!s) return null
   const hr = (m: number) => fmt12(`${String(Math.floor(m / 60)).padStart(2, '0')}:00`).replace(':00', '')
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-[20px] p-3.5 border border-lavender/25" style={{ background: 'linear-gradient(150deg,#2b2140,#17122a)' }}>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-[20px] p-3.5 border border-lavender/25" style={{ background: 'linear-gradient(150deg,#2f2d2c,#1d1b1a)' }}>
       <b className="text-[13px] text-lavender">💡 Swap suggestion</b>
       <div className="text-[11.5px] text-ink-2 mt-0.5">You focus best around {p.peakHours.slice(0, 2).sort((a, b) => a - b).map(h => hr(h * 60)).join(' & ')}. {s.deep.title} sits in a lower-energy slot.</div>
       <div className="flex items-center gap-2 mt-2.5 text-[11.5px] font-extrabold">
@@ -317,7 +317,7 @@ export function EnergySwapCard({ items, now }: { items: ActivityInstance[]; now:
       </div>
       <div className="flex gap-2 mt-2.5">
         <motion.button whileTap={{ scale: 0.96 }} onClick={() => { reschedule(s.deep, s.light.start, s.light.end); reschedule(s.light, s.deep.start, s.deep.end); dismiss(today); navigator.vibrate?.(20) }}
-          className="flex-1 h-9 rounded-full font-extrabold text-[12px] text-[#1B1430]" style={{ background: 'linear-gradient(90deg,#C9B8FF,#FFB59A)' }}>Swap them</motion.button>
+          className="flex-1 h-9 rounded-full font-extrabold text-[12px] text-[#191818]" style={{ background: 'linear-gradient(90deg,#eeedea,#ff7a38)' }}>Swap them</motion.button>
         <Pill className="h-9 text-[12px]" onClick={() => dismiss(today)}>Not now</Pill>
       </div>
     </motion.div>
@@ -423,10 +423,10 @@ export function DeadlineSheet({ initial, onClose, preset }: { initial: Deadline 
         <Field label="What"><input className="field" value={title} onChange={e => setTitle(e.target.value)} placeholder="Marketing assignment" /></Field>
         <div className="grid grid-cols-2 gap-2">
           <Field label="Due"><input type="date" className="field" min={today} value={due} onChange={e => setDue(e.target.value)} /></Field>
-          <Field label={`Effort: ${hours} h`}><input type="range" min={0.5} max={20} step={0.5} value={hours} onChange={e => setHours(Number(e.target.value))} className="w-full accent-[#C9B8FF] mt-3" /></Field>
+          <Field label={`Effort: ${hours} h`}><input type="range" min={0.5} max={20} step={0.5} value={hours} onChange={e => setHours(Number(e.target.value))} className="w-full accent-[#eeedea] mt-3" /></Field>
         </div>
         <Field label="Goes into">
-          <div className="flex gap-1.5">{(['assignments', 'client'] as const).map(t => <button key={t} onClick={() => setTarget(t)} className={`flex-1 h-9 rounded-full text-xs font-bold ${target === t ? 'bg-lavender text-[#1B1430]' : 'glass text-ink-2'}`}>{t === 'assignments' ? 'Assignments blocks' : 'Client blocks'}</button>)}</div>
+          <div className="flex gap-1.5">{(['assignments', 'client'] as const).map(t => <button key={t} onClick={() => setTarget(t)} className={`flex-1 h-9 rounded-full text-xs font-bold ${target === t ? 'bg-lavender text-[#191818]' : 'glass text-ink-2'}`}>{t === 'assignments' ? 'Assignments blocks' : 'Client blocks'}</button>)}</div>
         </Field>
         <div>
           <div className="label mb-1.5">Kairo's plan · {plan.chunks.length} chunk{plan.chunks.length === 1 ? '' : 's'}</div>
@@ -437,7 +437,7 @@ export function DeadlineSheet({ initial, onClose, preset }: { initial: Deadline 
                 <div key={d} className={`rounded-[10px] min-h-[64px] p-1 text-center text-[9px] font-extrabold border ${isDue ? 'border-danger/50 bg-danger/10 text-danger' : 'border-white/[.06] bg-white/[.03] text-ink-3'}`}>
                   {weekdayShort(d)[0]}<span className="block text-[8px] opacity-70">{Number(d.slice(8))}</span>
                   {m && <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 15, delay: i * 0.04 }}
-                    className="mt-1 rounded-md py-0.5 text-[8.5px] text-[#1b1430] bg-lavender">{fmtDur(m)}</motion.div>}
+                    className="mt-1 rounded-md py-0.5 text-[8.5px] text-[#191818] bg-lavender">{fmtDur(m)}</motion.div>}
                   {isDue && <div className="mt-1 text-[8px]">DUE</div>}
                 </div>
               )

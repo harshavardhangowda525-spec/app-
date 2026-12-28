@@ -23,8 +23,8 @@ export default defineConfig({
         name: 'Kairo — Own every hour',
         short_name: 'Kairo',
         description: 'Personal mission control: schedule, focus, business, study and habits.',
-        theme_color: '#0A0A12',
-        background_color: '#0A0A12',
+        theme_color: '#0b0a0a',
+        background_color: '#0b0a0a',
         id: '/',
         scope: '/',
         // Installed app opens edge-to-edge with no browser UI or status bar; falls back to standalone.
