@@ -11,25 +11,11 @@ const day = (nowHHMM: string, completions: Record<string, ActivityCompletion> = 
   buildDay({ date: DAY, today: DAY, nowMinutes: toMin(nowHHMM), template: tpl, overrides: [], extras: [], completions, graceMin })
 
 describe('timetable', () => {
-  it('has the 20 activities from 5:00 AM to 9:30 PM (incl. Assignments)', () => {
-    expect(WEEKDAY_BLOCKS).toHaveLength(20)
-    expect(WEEKDAY_BLOCKS.find(b => b.id === 'assignments')).toMatchObject({ start: '18:15', end: '19:15' })
-    expect(WEEKDAY_BLOCKS[0]).toMatchObject({ start: '05:00', title: 'Wake up and hydrate' })
-    expect(WEEKDAY_BLOCKS.at(-1)).toMatchObject({ start: '21:30', title: 'Sleep' })
-  })
-  it('has exactly one 60-minute study block, followed by trading practice', () => {
-    const study = WEEKDAY_BLOCKS.filter(b => b.module === 'study')
-    expect(study).toHaveLength(1)
-    expect(toMin(study[0].end!) - toMin(study[0].start)).toBe(60)
-    expect(WEEKDAY_BLOCKS.find(b => b.start === study[0].end)?.id).toBe('trade-practice')
-  })
-  it('keeps 2h deep dev, 1h research, 3 manifestations, separate recording/editing', () => {
-    const dev = WEEKDAY_BLOCKS.find(b => b.id === 'dev')!
-    expect(toMin(dev.end!) - toMin(dev.start)).toBe(120)
-    const r = WEEKDAY_BLOCKS.find(b => b.id === 'research')!
-    expect(toMin(r.end!) - toMin(r.start)).toBe(60)
-    expect(WEEKDAY_BLOCKS.filter(b => b.category === 'Mindset').map(b => b.start)).toEqual(['06:00', '18:00', '21:15'])
-    expect(WEEKDAY_BLOCKS.find(b => b.id === 'record')!.end).toBe(WEEKDAY_BLOCKS.find(b => b.id === 'edit')!.start)
+  it('weekdays: calls after breakfast, café, then theory, study and deep development in the evening', () => {
+    expect(WEEKDAY_BLOCKS.map(b => `${b.start} ${b.id}`)).toEqual(['05:00 wake', '05:15 read-am', '06:00 manifest-am', '06:15 study', '07:15 trade-practice', '07:45 gym', '08:45 bath', '09:15 calls', '12:15 lunch', '12:50 outreach', '13:50 cafe-code', '14:50 home', '15:00 fundamentals', '16:00 assignments', '17:15 dev', '19:15 dinner', '19:45 meetings', '20:45 research', '21:15 journal', '21:30 manifest-night', '21:45 sleep'])
+    const len = (id: string) => { const b = WEEKDAY_BLOCKS.find(x => x.id === id)!; return toMin(b.end!) - toMin(b.start) }
+    expect(['calls', 'outreach', 'cafe-code', 'fundamentals', 'assignments', 'dev', 'meetings'].map(len)).toEqual([180, 60, 60, 60, 60, 120, 60])
+    expect(WEEKDAY_BLOCKS.some(b => b.category === 'Development' && toMin(b.start) < 13 * 60)).toBe(false)
   })
   it('default timetables have no conflicts', () => {
     expect(detectConflicts(WEEKDAY_BLOCKS)).toEqual([])
@@ -48,17 +34,17 @@ describe('timetable', () => {
 
 describe('live schedule engine', () => {
   it('identifies the current activity by device time', () => {
-    const items = day('10:03')
+    const items = day('17:33')
     expect(items.find(i => i.status === 'active')?.id).toBe('dev')
     expect(focusInstance(items)?.id).toBe('dev')
   })
   it('never auto-completes: past unmarked tasks become overdue, not done', () => {
-    const items = day('10:03')
+    const items = day('17:33')
     expect(items.find(i => i.id === 'gym')?.status).toBe('overdue')
     expect(items.filter(i => i.status === 'done')).toHaveLength(0)
   })
   it('suggests the next activity during free time', () => {
-    const items = day('08:55')
+    const items = day('17:05')
     expect(items.find(i => i.status === 'active')).toBeUndefined()
     expect(focusInstance(items)?.id).toBe('dev')
   })
@@ -69,18 +55,18 @@ describe('live schedule engine', () => {
     const s = dayStats(items)
     expect(s.done).toBe(1)
     expect(s.skipped).toBe(1)
-    expect(s.eligible).toBe(19) // moved item excluded
-    expect(s.pct).toBe(Math.round((1 / 19) * 100))
+    expect(s.eligible).toBe(20) // moved item excluded
+    expect(s.pct).toBe(Math.round((1 / 20) * 100))
   })
   it('per-day overrides reschedule without touching the template', () => {
-    const items = buildDay({ date: DAY, today: DAY, nowMinutes: toMin('09:00'), template: tpl, overrides: [{ id: 'o', date: DAY, blockId: 'research', start: '17:45', end: '18:45', createdAt: 0 }], extras: [], completions: {} })
-    expect(items.find(i => i.id === 'research')).toMatchObject({ start: '17:45', rescheduled: true })
-    expect(tpl.blocks.find(b => b.id === 'research')!.start).toBe('11:30')
+    const items = buildDay({ date: DAY, today: DAY, nowMinutes: toMin('09:00'), template: tpl, overrides: [{ id: 'o', date: DAY, blockId: 'research', start: '17:00', end: '17:15', createdAt: 0 }], extras: [], completions: {} })
+    expect(items.find(i => i.id === 'research')).toMatchObject({ start: '17:00', rescheduled: true })
+    expect(tpl.blocks.find(b => b.id === 'research')!.start).toBe('20:45')
   })
   it('detects overlaps instead of overwriting', () => {
-    const hits = conflictsWith({ id: 'x', start: '09:30', end: '10:00' }, WEEKDAY_BLOCKS)
+    const hits = conflictsWith({ id: 'x', start: '17:30', end: '18:00' }, WEEKDAY_BLOCKS)
     expect(hits.map(h => h.id)).toEqual(['dev'])
-    expect(conflictsWith({ id: 'x', start: '08:45', end: '09:15' }, WEEKDAY_BLOCKS)).toEqual([])
+    expect(conflictsWith({ id: 'x', start: '17:00', end: '17:15' }, WEEKDAY_BLOCKS)).toEqual([])
   })
   it('uses weekend template on weekend days', () => {
     expect(templateFor('2026-11-22', defaultTemplates(), [0, 6]).kind).toBe('weekend')

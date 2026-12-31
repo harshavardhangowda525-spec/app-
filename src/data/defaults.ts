@@ -3,8 +3,8 @@ import type { Reminder, ScheduleBlock, ScheduleTemplate, StudySubject, Book, Use
 const b = (id: string, start: string, end: string | undefined, title: string, category: ScheduleBlock['category'], extra: Partial<ScheduleBlock> = {}): ScheduleBlock =>
   ({ id, start, end, title, category, ...extra })
 
-/** The user's exact weekday timetable (Asia/Kolkata, device clock). Gaps are free time. */
-export const WEEKDAY_BLOCKS: ScheduleBlock[] = [
+/** The weekday timetable used before 31 Dec 2026. Earlier days are still scored against it. */
+export const OLD_WEEKDAY_BLOCKS: ScheduleBlock[] = [
   b('wake', '05:00', undefined, 'Wake up and hydrate', 'Personal', { description: 'Glass of water before anything else.' }),
   b('read-am', '05:15', '05:45', 'Morning reading', 'Reading', { module: 'reading' }),
   b('manifest-am', '06:00', '06:15', 'Morning manifestation', 'Mindset', { module: 'manifest' }),
@@ -25,6 +25,26 @@ export const WEEKDAY_BLOCKS: ScheduleBlock[] = [
   b('journal', '20:30', '21:00', 'Daily journaling', 'Reflection', { module: 'journal' }),
   b('manifest-night', '21:15', '21:30', 'Night manifestation', 'Mindset', { module: 'manifest' }),
   b('sleep', '21:30', undefined, 'Sleep', 'Recovery', { description: 'Screens off. Recover for tomorrow.' }),
+]
+
+/** Weekdays: calls and the café in the daytime, theory, study and deep development in the evening. Gaps are free time. */
+export const WEEKDAY_BLOCKS: ScheduleBlock[] = [
+  ...OLD_WEEKDAY_BLOCKS.slice(0, 6),
+  b('bath', '08:45', '09:15', 'Bath and breakfast', 'Recovery'),
+  b('calls', '09:15', '12:15', 'Calling session · 100 calls', 'Business', { module: 'business', description: 'Three hours straight. Tap +1 on the outreach target as you go.' }),
+  b('lunch', '12:15', '12:50', 'Lunch, then to the café', 'Recovery', { description: 'Leave by 12:40. The café is 10 minutes away.' }),
+  b('outreach', '12:50', '13:50', 'Café: live outreach', 'Business', { module: 'business', description: 'Talk to people at the café, then send your outreach posts and DMs.' }),
+  b('cafe-code', '13:50', '14:50', 'Café: coding implementation', 'Development', { focusMinutes: 60 }),
+  b('home', '14:50', '15:00', 'Back home', 'Recovery'),
+  b('fundamentals', '15:00', '16:00', 'Coding fundamentals', 'Development', { focusMinutes: 60, description: 'Theory: concepts, notes and reading.' }),
+  b('assignments', '16:00', '17:00', 'Extra academic study', 'Education', { focusMinutes: 60, description: 'NIOS coursework and assignments.' }),
+  b('dev', '17:15', '19:15', 'Deep development work', 'Development', { focusMinutes: 120 }),
+  b('dinner', '19:15', '19:45', 'Dinner', 'Recovery'),
+  b('meetings', '19:45', '20:45', 'Client meetings and follow-ups', 'Business', { module: 'business', description: 'Meetings, proposals and CRM updates.' }),
+  b('research', '20:45', '21:15', 'Research', 'Research', { module: 'research', focusMinutes: 30 }),
+  b('journal', '21:15', '21:30', 'Daily journaling', 'Reflection', { module: 'journal' }),
+  b('manifest-night', '21:30', '21:45', 'Night manifestation', 'Mindset', { module: 'manifest' }),
+  b('sleep', '21:45', undefined, 'Sleep', 'Recovery', { description: 'Screens off. Recover for tomorrow.' }),
 ]
 
 /**
@@ -52,7 +72,7 @@ export const WEEKEND_BLOCKS: ScheduleBlock[] = [
 ]
 
 export const defaultTemplates = (): ScheduleTemplate[] => [
-  { id: 'tpl-weekday', name: 'Weekday', kind: 'weekday', blocks: WEEKDAY_BLOCKS.map(x => ({ ...x })), updatedAt: Date.now() },
+  { id: 'tpl-weekday', name: 'Weekday', kind: 'weekday', plan: 2, blocks: WEEKDAY_BLOCKS.map(x => ({ ...x })), updatedAt: Date.now() },
   { id: 'tpl-weekend', name: 'Weekend', kind: 'weekend', blocks: WEEKEND_BLOCKS.map(x => ({ ...x })), updatedAt: Date.now() },
 ]
 
@@ -70,9 +90,9 @@ export const defaultReminders = (): Reminder[] => {
     r('rem-brush', 'Replace toothbrush', { type: 'everyNMonths', n: 6 }, '05:05', undefined, true),
     r('rem-study', 'Study session', { type: 'weekly', weekdays: [1, 2, 3, 4, 5] }, '06:10', 'study'),
     r('rem-gym', 'Gym', { type: 'weekly', weekdays: [1, 2, 3, 4, 5] }, '07:40', 'gym'),
-    r('rem-reading', 'Evening reading', { type: 'daily' }, '19:55', 'read-pm'),
+    r('rem-reading', 'Evening reading', { type: 'weekly', weekdays: [0, 6] }, '19:25', 'we-read-money'),
     r('rem-manifest', 'Manifestation', { type: 'daily' }, '05:58', 'manifest-am'),
-    r('rem-followups', 'Client follow-ups', { type: 'weekly', weekdays: [1, 2, 3, 4, 5] }, '16:55', 'crm'),
+    r('rem-followups', 'Client follow-ups', { type: 'weekly', weekdays: [1, 2, 3, 4, 5] }, '19:40', 'meetings'),
   ]
 }
 

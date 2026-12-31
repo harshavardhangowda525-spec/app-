@@ -80,7 +80,7 @@ export default function Timetable() {
           </Pill>
         ) : (
           <Pill className="flex-1 h-10"
-            onClick={() => { if (window.confirm(`Restore the ${mode === 'weekend' ? 'weekend' : 'weekday'} template to your original 5:00 AM – 9:30 PM schedule? Your completed history is kept.`)) { resetTemplate(tpl.id); setUndo(null) } }}>
+            onClick={() => { if (window.confirm(`Restore the ${mode === 'weekend' ? 'weekend' : 'weekday'} template to Kairo’s built-in schedule? Your completed history is kept.`)) { resetTemplate(tpl.id); setUndo(null) } }}>
             <RotateCcw size={15} /> Restore original
           </Pill>
         )}

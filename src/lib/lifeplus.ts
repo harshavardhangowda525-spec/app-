@@ -1,3 +1,4 @@
+import { callsTarget } from './planUpgrade'
 import { doneOn, focusMinutes, sales } from './analytics'
 import { sum, targets } from './health'
 import { personalRecords, syllabusCoverage, weightTrend } from './insightsPlus'
@@ -36,7 +37,7 @@ export function dayBands(data: Data, date: string): Band[] {
   // business: calls + DMs vs daily targets (only on days with business blocks)
   const bizApplies = blocks.some(b => b.category === 'Business')
   const s = sales(data, [date])
-  const business = clamp(0.6 * (s.calls / Math.max(1, data.targets2.outreachCalls)) + 0.4 * (s.dms / Math.max(1, data.targets2.outreachDms)) + Math.min(0.3, s.meetings * 0.15))
+  const business = clamp(0.6 * (s.calls / Math.max(1, callsTarget(data.targets2, date))) + 0.4 * (s.dms / Math.max(1, data.targets2.outreachDms)) + Math.min(0.3, s.meetings * 0.15))
   // sleep: the night that ended this morning
   const sl = data.sleeps.find(r => r.date === date)
   const sleep = sl ? clamp(sl.score / 100) : 0

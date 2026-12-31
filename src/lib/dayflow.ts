@@ -9,9 +9,9 @@ import { addDays, fromMin, toMin } from './time'
  * that still doesn't fit, the lowest-priority one moves to tomorrow.
  * ===================================================================== */
 
-const FIXED_CATS: Category[] = ['Fitness', 'Education', 'Business']
+const FIXED_CATS: Category[] = ['Fitness', 'Education', 'Business', 'Recovery']
 export const isFixed = (b: Pick<ScheduleBlock, 'category' | 'end' | 'id'>) =>
-  !b.end || FIXED_CATS.includes(b.category) || /assign|gym|study|client|crm|outreach|meeting/i.test(b.id)
+  !b.end || FIXED_CATS.includes(b.category) || /assign|gym|study|client|crm|outreach|meeting|cafe/i.test(b.id)
 
 // Lower = dropped first.
 const PRIORITY: Partial<Record<Category, number>> = {

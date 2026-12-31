@@ -1,3 +1,4 @@
+import { useTodayTimes } from '../lib/hooks'
 import { Archive, BookOpen, Flame, Plus, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { Bar, Card, Empty, Field, Pill, ScreenHeader, Section, Sheet, Stat } from '../components/ui'
@@ -8,6 +9,7 @@ import { useNav } from '../store/nav'
 import { useStore } from '../store/useStore'
 
 export default function Reading() {
+  const times = useTodayTimes(['read-am', 'read-pm', 'we-read-lean', 'we-read-money'])
   const s = useStore()
   const openFocus = useNav(n => n.openFocus)
   const [bookEdit, setBookEdit] = useState<Book | null>(null)
@@ -20,7 +22,7 @@ export default function Reading() {
 
   return (
     <div className="space-y-4">
-      <ScreenHeader back kicker="5:15 AM & 8:00 PM" title="Reading" right={<Pill variant="lavender" className="h-9" onClick={() => setBookEdit({ id: uid(), title: '', totalPages: 200, currentPage: 0, slot: 'any', status: 'reading', createdAt: Date.now() })}><Plus size={16} /> Book</Pill>} />
+      <ScreenHeader back kicker={times} title="Reading" right={<Pill variant="lavender" className="h-9" onClick={() => setBookEdit({ id: uid(), title: '', totalPages: 200, currentPage: 0, slot: 'any', status: 'reading', createdAt: Date.now() })}><Plus size={16} /> Book</Pill>} />
       <div className="grid grid-cols-3 gap-2">
         <Stat label="Streak" value={<span className="flex items-center gap-1"><Flame size={18} className="text-peach" />{st}</span>} />
         <Stat label="Pages · 7d" value={pagesWeek} />

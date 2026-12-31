@@ -1,3 +1,4 @@
+import { useTodayTimes } from '../lib/hooks'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Moon, Search, Sun, Sunset } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -9,8 +10,8 @@ import { useStore } from '../store/useStore'
 
 const SLOTS: { s: ManifestSlot; l: string; t: string; icon: typeof Sun; blockId: string }[] = [
   { s: 'morning', l: 'Morning', t: '6:00 AM', icon: Sun, blockId: 'manifest-am' },
-  { s: 'evening', l: 'Evening', t: '6:00 PM', icon: Sunset, blockId: 'manifest-pm' },
-  { s: 'night', l: 'Night', t: '9:15 PM', icon: Moon, blockId: 'manifest-night' },
+  { s: 'evening', l: 'Evening', t: 'Weekends', icon: Sunset, blockId: 'manifest-pm' },
+  { s: 'night', l: 'Night', t: 'Before bed', icon: Moon, blockId: 'manifest-night' },
 ]
 
 export function Manifestations() {
@@ -78,6 +79,7 @@ export function Manifestations() {
 }
 
 export function Journal() {
+  const times = useTodayTimes(['journal'])
   const journal = useStore(s => s.journal)
   const saveJournal = useStore(s => s.saveJournal)
   const [date, setDate] = useState(dateKey())
@@ -92,7 +94,7 @@ export function Journal() {
 
   return (
     <div className="space-y-4">
-      <ScreenHeader back kicker="8:30 – 9:00 PM · private, on-device" title="Daily Journal" />
+      <ScreenHeader back kicker={`${times} · private, on-device`} title="Daily Journal" />
       <Field label="Entry date"><input type="date" className="field" value={date} onChange={e => e.target.value && load(e.target.value)} /></Field>
       <div className="space-y-3">
         {JOURNAL_QUESTIONS.map((qq, i) => (

@@ -23,6 +23,10 @@ export interface ScheduleTemplate {
   kind: 'weekday' | 'weekend'
   blocks: ScheduleBlock[]
   updatedAt: number
+  /** Which built-in plan this template was last moved to (see lib/planUpgrade). */
+  plan?: number
+  /** Earlier versions: days before `until` keep the timetable they were lived on. */
+  previous?: { until: string; blocks: ScheduleBlock[] }[]
 }
 
 /** Per-date change that never mutates the master template. */
@@ -309,6 +313,8 @@ export interface QuarterGoal {
 }
 export interface Targets2 {
   outreachCalls: number; outreachDms: number; waterGlasses: number
+  /** The calls target that applied to days before `until`. */
+  callsBefore?: { until: string; calls: number }
   savingsGoal?: number; monthlyBudget?: number; niosExamDate?: string; goalWeight?: number
 }
 

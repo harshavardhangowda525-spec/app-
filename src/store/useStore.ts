@@ -7,8 +7,9 @@ import type {
   ReadingSession, Reminder, ResearchItem, SalesDay, ScheduleBlock, ScheduleTemplate, StudySession,
   StudySubject, TradeJournalEntry, UserSettings, Deadline, NotifyPrefs, ShutdownEntry, UsualMeal,
 } from '../lib/types'
-import { LEAN_STARTUP, WEEKDAY_BLOCKS, WEEKEND_BLOCKS, defaultBooks, defaultReminders, defaultSettings, defaultSubjects, defaultTemplates } from '../data/defaults'
+import { LEAN_STARTUP, OLD_WEEKDAY_BLOCKS, WEEKDAY_BLOCKS, WEEKEND_BLOCKS, defaultBooks, defaultReminders, defaultSettings, defaultSubjects, defaultTemplates } from '../data/defaults'
 import { addDays as addDaysKey, dateKey, uid } from '../lib/time'
+import { upgradePlan } from '../lib/planUpgrade'
 import { afterAction, firstDue, nextOccurrence } from '../lib/recurrence'
 
 const idbStorage: StateStorage = {
@@ -93,7 +94,7 @@ interface Actions {
   copyTemplate: (fromId: string, toId: string) => void
   /** Drop every per-day time change for `date` (completions/history untouched). */
   resetDay: (date: string) => void
-  /** Restore a template to the original 5:00 AM – 9:30 PM schedule. */
+  /** Restore a template to Kairo's built-in schedule. */
   resetTemplate: (templateId: string) => void
   setPriorities: (date: string, items: string[]) => void
   // focus
@@ -168,7 +169,7 @@ export function initialData(): Data {
     expenses: [],
     goals: [],
     blockStarts: {},
-    targets2: { outreachCalls: 30, outreachDms: 20, waterGlasses: 12 },
+    targets2: { outreachCalls: 100, outreachDms: 20, waterGlasses: 12 },
     coachNotes: {},
     deadlines: [],
     notifyPrefs: defaultNotifyPrefs(),
@@ -368,7 +369,7 @@ export const useStore = create<Store>()(
           const patch: Partial<Data> = {}
           for (const k of DATA_KEYS) if (k in data) (patch as Record<string, unknown>)[k] = data[k]
           if (!Object.keys(patch).length) return { ok: false, error: 'No recognisable Kairo data in this file.' }
-          set({ ...base, ...patch } as Partial<Store>)
+          set(upgradePlan({ ...base, ...patch } as Data) as Partial<Store>)
           return { ok: true }
         } catch (e) {
           return { ok: false, error: (e as Error).message }
@@ -377,7 +378,7 @@ export const useStore = create<Store>()(
     }),
     {
       name: 'kairo-v1',
-      version: 5,
+      version: 6,
       storage: createJSONStorage(() => idbStorage),
       partialize: (s) => {
         const out: Partial<Data> = {}
@@ -389,7 +390,7 @@ export const useStore = create<Store>()(
         const data = { ...initialData(), ...(persisted as Partial<Data>) }
         // v2: add the Assignments block (6:15–7:15 PM) to existing templates if not already present
         if (version < 2) {
-          const blk = WEEKDAY_BLOCKS.find(b => b.id === 'assignments')!
+          const blk = OLD_WEEKDAY_BLOCKS.find(b => b.id === 'assignments')!
           data.templates = data.templates.map(t => (t.blocks.some(b => b.id === 'assignments') ? t
             : { ...t, blocks: [...t.blocks, { ...blk }].sort((a, b) => a.start.localeCompare(b.start)), updatedAt: Date.now() }))
         }
@@ -398,7 +399,8 @@ export const useStore = create<Store>()(
           data.templates = data.templates.map(t => (t.kind === 'weekend' ? { ...t, blocks: WEEKEND_BLOCKS.map(b => ({ ...b })), updatedAt: Date.now() } : t))
           if (!data.books.some(b => b.id === 'book-lean' || /lean startup/i.test(b.title))) data.books = [...data.books, LEAN_STARTUP()]
         }
-        return data as Store
+        // v6: calls and café in the day, development in the evening. Earlier days keep the old plan.
+        return upgradePlan(data as Data) as Store
       },
       merge: (persisted, current) => ({ ...current, ...(persisted as Partial<Data>) }),
       onRehydrateStorage: () => () => { useStore.setState({ hydrated: true }) },

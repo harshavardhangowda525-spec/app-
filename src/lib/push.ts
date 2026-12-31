@@ -70,7 +70,7 @@ export function buildNotices(data: Data, now = new Date()): Notice[] {
       const start = at(date, i.startMin)
       if (p.blockStart && +start > nowMs) out.push({ id: `s:${i.key}:${i.start}`, at: +start, title: `▶ ${i.title} starts now`, body: `${fmtDur(i.endMin - i.startMin)} · ${i.category}`, url: `/?focus=${encodeURIComponent(i.key)}`, tag: `blk:${i.key}`, actions: [{ action: 'focus', title: 'Start focus' }, { action: 'snooze', title: 'Snooze 10 min' }] })
       const late = +start + 10 * 60e3
-      if (p.late && late > nowMs && !data.blockStarts[i.key] && i.endMin - i.startMin >= 30)
+      if (p.late && i.category !== 'Recovery' && late > nowMs && !data.blockStarts[i.key] && i.endMin - i.startMin >= 30)
         out.push({ id: `l:${i.key}:${i.start}`, at: late, title: `⏱ ${i.title} — 10 min late`, body: 'Tap to re-plan the rest of your day.', url: '/?replan=1', tag: `blk:${i.key}`, actions: [{ action: 'replan', title: 'Re-plan my day' }] })
     }
     if (p.followUps) {

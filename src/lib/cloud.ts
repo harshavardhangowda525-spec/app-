@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { apiUrl } from './apiBase'
 import { useStore, initialData, type Data } from '../store/useStore'
+import { upgradePlan } from './planUpgrade'
 
 /**
  * Kairo cloud sync — Neon Postgres behind Kairo's own Vercel functions (/api/auth, /api/sync).
@@ -67,9 +68,10 @@ function applyRemote(remote: Partial<Data>) {
   const photos = new Map(local.meals.filter(m => m.photo).map(m => [m.id, m.photo]))
   const shots = new Map(local.trades.filter(t => t.screenshots.length).map(t => [t.id, t.screenshots]))
   applying = true
+  // A copy saved by an older version of the app may still hold the old weekday plan.
+  const data = upgradePlan({ ...initialData(), ...remote })
   useStore.setState({
-    ...initialData(),
-    ...remote,
+    ...data,
     activeFocus: local.activeFocus,
     meals: (remote.meals ?? []).map(m => ({ ...m, photo: photos.get(m.id) })),
     trades: (remote.trades ?? []).map(t => ({ ...t, screenshots: shots.get(t.id) ?? [] })),

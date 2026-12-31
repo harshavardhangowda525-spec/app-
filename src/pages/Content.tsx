@@ -1,3 +1,4 @@
+import { useTodayTimes } from '../lib/hooks'
 import { ExternalLink, Plus, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Card, Empty, Field, Pill, ScreenHeader, Section, Segmented, Sheet, confirmDelete } from '../components/ui'
@@ -15,7 +16,7 @@ export function ContentStudio() {
   const { items } = useDay(dateKey(now), now)
   const [filter, setFilter] = useState<'pipeline' | 'published'>('pipeline')
   const [edit, setEdit] = useState<ContentItem | null>(null)
-  const rec = items.find(i => i.id === 'record'), ed = items.find(i => i.id === 'edit')
+  const rec = items.find(i => i.id === 'record' || i.id === 'we-content'), ed = items.find(i => i.id === 'edit' || i.id === 'we-edit')
   const list = content.filter(c => (filter === 'published' ? c.status === 'Published' : c.status !== 'Published'))
     .sort((a, b) => STATUSES.indexOf(b.status) - STATUSES.indexOf(a.status))
   return (
@@ -34,7 +35,7 @@ export function ContentStudio() {
           )
         })}
       </div>
-      <p className="text-xs text-ink-3">To move recording/editing for a single day, drag it in Timetable → “Today only”. The master schedule stays at 3:15 and 4:00.</p>
+      <p className="text-xs text-ink-3">Recording and editing are weekend blocks now. To move one for a single day, drag it in Timetable → “Today only”.</p>
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
         {STATUSES.map(s => <span key={s} className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: `${SC[s]}1f`, color: SC[s] }}>{s} {content.filter(c => c.status === s).length}</span>)}
       </div>
@@ -82,6 +83,7 @@ function ContentSheet({ c, onClose }: { c: ContentItem | null; onClose: () => vo
 }
 
 export function ResearchLibrary() {
+  const times = useTodayTimes(['research', 'we-research'])
   const research = useStore(s => s.research)
   const save = useStore(s => s.save)
   const remove = useStore(s => s.remove)
@@ -90,7 +92,7 @@ export function ResearchLibrary() {
   const list = [...research].filter(r => !q || `${r.title} ${r.tags ?? ''} ${r.notes ?? ''}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.createdAt - a.createdAt)
   return (
     <div className="space-y-4">
-      <ScreenHeader back kicker="11:30 AM – 12:30 PM" title="Research Library"
+      <ScreenHeader back kicker={times} title="Research Library"
         right={<Pill variant="lavender" className="h-9" onClick={() => setEdit({ id: uid(), title: '', date: dateKey(), createdAt: Date.now() })}><Plus size={16} /></Pill>} />
       <div className="relative"><Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
         <input className="field !pl-10" placeholder="Search notes, tags, links" value={q} onChange={e => setQ(e.target.value)} /></div>

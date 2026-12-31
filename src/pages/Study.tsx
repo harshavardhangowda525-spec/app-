@@ -1,3 +1,4 @@
+import { useTodayTimes } from '../lib/hooks'
 import { Check, Plus, RotateCw, Timer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Bar, Card, Empty, Field, MiniBars, Pill, ScreenHeader, Section, Segmented, Sheet, Stat, confirmDelete } from '../components/ui'
@@ -10,6 +11,7 @@ import { diffDays } from '../lib/time'
 import { useStore } from '../store/useStore'
 
 export default function Study() {
+  const times = useTodayTimes(['study', 'assignments', 'we-assignments'])
   const s = useStore()
   const openFocus = useNav(n => n.openFocus)
   const [tab, setTab] = useState<'subjects' | 'practice' | 'history'>('subjects')
@@ -25,7 +27,7 @@ export default function Study() {
 
   return (
     <div className="space-y-4">
-      <ScreenHeader back kicker="NIOS · 6:15–7:15 AM daily" title="Study Tracker" />
+      <ScreenHeader back kicker={`NIOS · ${times}`} title="Study Tracker" />
       <div className="grid grid-cols-3 gap-2">
         <Stat label="This week" value={fmtDur(weekMin)} />
         <Stat label="Today" value={fmtDur(minutesOn(today))} accent="#ff7a38" />

@@ -7,7 +7,9 @@ export const POINT_TASK_MIN = 15 // window for tasks without an end time (wake, 
 
 export function templateFor(date: string, templates: ScheduleTemplate[], weekendDays: number[]): ScheduleTemplate {
   const isWeekend = weekendDays.includes(parseKey(date).getDay())
-  return templates.find(t => t.kind === (isWeekend ? 'weekend' : 'weekday')) ?? templates[0]
+  const t = templates.find(t => t.kind === (isWeekend ? 'weekend' : 'weekday')) ?? templates[0]
+  const past = t.previous?.filter(p => date < p.until).sort((a, b) => a.until.localeCompare(b.until))[0]
+  return past ? { ...t, blocks: past.blocks } : t
 }
 
 /**

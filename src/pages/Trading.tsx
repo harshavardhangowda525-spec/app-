@@ -1,3 +1,4 @@
+import { useTodayTimes } from '../lib/hooks'
 import { ImagePlus, Plus, Trash2, X } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Card, Empty, Field, Pill, ScreenHeader, Segmented, Sheet, Stat, confirmDelete } from '../components/ui'
@@ -28,6 +29,7 @@ async function compress(file: File, max = 1000): Promise<string> {
 }
 
 export default function Trading() {
+  const times = useTodayTimes(['trade-practice', 'trade-journal'])
   const trades = useStore(s => s.trades)
   const instruments = useStore(s => s.trackedInstruments)
   const [kind, setKind] = useState<'paper' | 'real'>('paper')
@@ -39,7 +41,7 @@ export default function Trading() {
 
   return (
     <div className="space-y-4">
-      <ScreenHeader back kicker="Practice 7:15 AM · Journal 7:30 PM" title="Trading Journal"
+      <ScreenHeader back kicker={times} title="Trading Journal"
         right={<Pill variant="lavender" className="h-9" onClick={() => setEdit({ id: uid(), date: dateKey(), kind, instrument: instruments[0] ?? 'NIFTYBEES', direction: 'Long', outcome: 'Open', screenshots: [], createdAt: Date.now() })}><Plus size={16} /> Entry</Pill>} />
       <Segmented value={kind} onChange={setKind} options={[{ v: 'paper', l: 'Paper trades' }, { v: 'real', l: 'Real trades' }]} />
       <div className="grid grid-cols-3 gap-2">

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { defaultTemplates } from '../data/defaults'
+import { OLD_WEEKDAY_BLOCKS, defaultTemplates } from '../data/defaults'
 import { buildDay } from './schedule'
 import { toMin } from './time'
 import { behindBy, energyProfile, isFixed, replanDay, slotDeadline, suggestSwap } from './dayflow'
 
-const [wk, we] = defaultTemplates()
+const [cur, we] = defaultTemplates()
+const wk = { ...cur, blocks: OLD_WEEKDAY_BLOCKS } // these cases are written against the earlier plan's gaps
 const day = (tpl: typeof wk, date: string, now: string) =>
   buildDay({ date, today: date, nowMinutes: toMin(now), template: tpl, overrides: [], extras: [], completions: {} })
 
@@ -41,6 +42,17 @@ describe('re-plan', () => {
     const items = day(wk, '2026-11-23', '09:40')
     const r = replanDay(items, toMin('09:40'), { '2026-11-23:dev': Date.now() })
     expect(r.lines.find(l => l.item.id === 'dev')).toMatchObject({ kind: 'fixed', start: '09:15' })
+  })
+})
+
+describe('re-plan on the calls-and-café plan', () => {
+  it('protects calls, café, meals and meetings', () => {
+    for (const id of ['calls', 'outreach', 'cafe-code', 'lunch', 'dinner', 'meetings', 'assignments']) expect(isFixed(cur.blocks.find(b => b.id === id)!)).toBe(true)
+  })
+  it('late start on deep development ends before dinner', () => {
+    const r = replanDay(day(cur, '2027-01-04', '17:45'), toMin('17:45'))
+    const dev = r.lines.find(l => l.item.id === 'dev')!
+    expect(dev).toMatchObject({ kind: 'shrunk', start: '17:45' }); expect(toMin(dev.end!)).toBeLessThanOrEqual(toMin('19:15'))
   })
 })
 

@@ -1,3 +1,4 @@
+import { callsTarget } from '../lib/planUpgrade'
 import { motion } from 'framer-motion'
 import { Flame, Phone, Target } from 'lucide-react'
 import { useMemo } from 'react'
@@ -15,7 +16,7 @@ export function OutreachTarget() {
   const bump = useStore(s => s.bumpSales)
   const update = useStore(s => s.updateTargets2)
   const day = sales[today] ?? { calls: 0, dms: 0 }
-  const hit = (d: string) => { const s = sales[d]; return !!s && s.calls >= t2.outreachCalls && s.dms >= t2.outreachDms }
+  const hit = (d: string) => { const s = sales[d]; return !!s && s.calls >= callsTarget(t2, d) && s.dms >= t2.outreachDms }
   const streak = useMemo(() => { let n = 0, d = hit(today) ? today : addDays(today, -1); while (hit(d) && n < 999) { n++; d = addDays(d, -1) } return n },
     [sales, t2]) // eslint-disable-line react-hooks/exhaustive-deps
   const wd = new Date().getDay()
