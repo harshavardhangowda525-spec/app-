@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kairo Titanium</title>
+<meta name="claude:search" content="A design for a personal productivity app called Kairo, built as one precision instrument. A brushed titanium bezel carries the whole day; turn it by hand and it clicks from block to block while highlights slide over the metal. The same dial swaps its engraved scale for a focus countdown, a hundred-call counter and the week. Looks like a luxury watch or tool dial. An interactive app concept or prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden}
+body{--o:#ff4b12;color-scheme:light;background:#a7a9ab;color:#131416;font:500 16px/1.4 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+#dial{position:fixed;touch-action:none;cursor:grab;border-radius:50%}#dial:active{cursor:grabbing}#dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#dial g.s{opacity:0;transition:opacity .45s;transform-origin:500px 500px}#dial g.s.on{opacity:1}
+text{font:600 22px "Barlow Semi Condensed",sans-serif;fill:#17181a;paint-order:stroke}.eng{filter:none}
+.well{position:fixed;border-radius:50%;color:#f1f1ef;text-align:center;pointer-events:none}.well>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13%;opacity:0;scale:.94;visibility:hidden;transition:.4s}.well>div.on{opacity:1;scale:1;visibility:visible;transition-delay:.15s}.well button{pointer-events:auto}
+.well h1{font:600 clamp(32px,4.2vw,62px)/1 "Barlow Semi Condensed",sans-serif;letter-spacing:-.015em;margin:8px 0 10px;text-wrap:balance}.well .n{font-size:clamp(74px,9vw,136px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.well p{margin:0;color:#b6b8ba}.well .w{color:var(--o);font-weight:600}
+.act{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.act button{min-height:46px;padding:0 20px;border-radius:23px;color:#131416;font-weight:600;background:linear-gradient(#eceded,#a4a7a9);box-shadow:0 1px 0 #fff inset,0 -2px 3px #0003 inset,0 4px 9px #000a;transition:.12s}.act button:active{translate:0 2px;box-shadow:0 2px 4px #0007 inset}.act .p{background:linear-gradient(#ff7440,#e53c05);color:#1c0700}
+.act .l{background:#1f2123;color:#cfd1d2;box-shadow:0 0 0 1px #0008,0 1px 0 #fff2 inset}.act .l[aria-pressed=true]{color:#fff;box-shadow:0 0 0 1.5px var(--o)}
+header{position:fixed;z-index:2;left:max(4vw,20px);top:22px;right:max(4vw,20px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}header b{font:600 24px "Barlow Semi Condensed";text-shadow:0 1px 0 #fff8}header span{text-shadow:0 1px 0 #fff8}
+nav{position:fixed;z-index:2;display:flex;gap:6px;padding:7px;border-radius:16px;background:linear-gradient(#77797c,#a9abad);box-shadow:0 2px 5px #0006 inset,0 1px 0 #fff9}
+nav button{min-height:52px;min-width:78px;border-radius:10px;font-weight:600;background:linear-gradient(#e6e7e8,#b3b5b7 55%,#c5c7c8);box-shadow:0 1px 0 #fff inset,0 5px 7px #0005,0 1px 1px #0006;transition:.14s;position:relative;padding-top:10px}nav button::before{content:"";position:absolute;left:50%;top:9px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:#55585b;box-shadow:0 1px 0 #fff9}nav button[aria-current]{translate:0 2px;background:linear-gradient(#aeb0b3,#c6c8c9);box-shadow:0 2px 5px #0006 inset}nav button[aria-current]::before{background:var(--o);box-shadow:0 0 7px var(--o)}
+.side{position:fixed;z-index:1;left:max(4vw,20px);top:50%;translate:0 -50%;width:min(27vw,360px)}.side h2{font:600 19px "Barlow Semi Condensed";margin:0 0 10px;text-shadow:0 1px 0 #fff8}
+.side button{width:100%;min-height:52px;display:grid;grid-template-columns:86px 1fr 14px;gap:10px;align-items:center;text-align:left;padding:0;border-top:1px solid #0003;box-shadow:0 1px 0 #fff7 inset;text-shadow:0 1px 0 #fff7;transition:padding .3s}.side button:hover{padding-left:6px}.side i{width:11px;height:11px;border-radius:50%;box-shadow:0 1px 2px #0009 inset,0 1px 0 #fff9}.side i.x{background:#17181a}.side .c{font-weight:600}.side .c i{background:var(--o)}
+.away-only{display:none}.away .away-only{display:block}
+@media(min-width:821px){nav{left:max(4vw,20px);bottom:28px}}
+@media(max-width:820px){.side{display:none}nav{left:14px;right:14px;bottom:16px}nav button{flex:1;min-width:0;padding-inline:0}.well h1{font-size:36px}.well .n{font-size:92px}}
+@media(max-height:700px){.side{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><b>Kairo</b><span><span data-t="now"></span>, <span data-t="count"></span></span></header>
+<div class="side"><h2>Coming round</h2><div id="list"></div></div>
+<div id="dial" role="slider" tabindex="0" aria-label="Day bezel. Turn to move through the day." aria-valuemin="300" aria-valuemax="1304"><svg viewBox="0 0 1000 1000" id="svg" aria-hidden="true"></svg></div>
+<div class="well" id="well">
+<div data-view="day"><p data-t="clock"></p><h1 data-t="title"></h1><p><span class="w" data-t="when"></span></p><p data-t="desc"></p><div class="act"><button class="p" data-act="done" data-t="donelabel"></button><button data-act="focus">Focus</button><button class="away-only" data-act="now">Now</button></div></div>
+<div data-view="focus"><p>Focus</p><h1 class="n" data-t="timer"></h1><div class="act"><button class="l" data-len="25">25</button><button class="l" data-len="45">45</button><button class="l" data-len="60">60</button></div><div class="act" style="margin-top:12px"><button class="p" data-act="play" data-t="play"></button></div></div>
+<div data-view="calls"><p>Calls today</p><h1 class="n" data-t="calls"></h1><p class="w" data-t="callsleft"></p><div class="act"><button class="p" data-act="plus">Log a call</button><button data-act="minus">Undo</button></div></div>
+<div data-view="week"><p data-t="weekday"></p><h1 class="n" data-t="pct"></h1><p data-t="wcalls"></p><p>Sample week, <span data-t="avg"></span> average</p></div></div>
+<nav aria-label="Scale"><button data-go="day">Day</button><button data-go="focus">Focus</button><button data-go="calls">Calls</button><button data-go="week">Week</button></nav>
+<script src="core.js"></script><script>{
+const { B, S, act, clock, spring } = K, $ = i => document.getElementById(i), rad = d => d * Math.PI / 180
+const pt = (r, d) => [500 + r * Math.sin(rad(d)), 500 - r * Math.cos(rad(d))].map(n => n.toFixed(2)), arc = (r, a, b) => `M${pt(r, a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${pt(r, b)}`
+const tick = (d, a, b, w = 2) => `<path d="M${pt(a, d)}L${pt(b, d)}" stroke="#fff" stroke-opacity=".55" stroke-width="${w}" transform="translate(0 1.6)"/><path d="M${pt(a, d)}L${pt(b, d)}" stroke="#17181a" stroke-width="${w}"/>`, lab = (d, r, t, s = 24) => `<g transform="rotate(${d} 500 500)"><text x="500" y="${500 - r + 2}" text-anchor="middle" style="fill:#fff9;font-size:${s}px">${t}</text><text x="500" y="${500 - r}" text-anchor="middle" style="font-size:${s}px">${t}</text></g>`
+const DM = .35, deg = m => (m - 300) * DM, D = B.map(b => [deg(b.s) + .7, deg(b.e) - .7])
+svg.innerHTML = `<g class="s" id="gday">${B.map((b, i) => `<path class="a" d="${arc(398, D[i][0], D[i][1])}" fill="none" stroke-width="30"/>${b.e - b.s > 55 ? `<path id="p${i}" d="${arc(390, D[i][0], D[i][1])}" fill="none"/>` : ''}`).join('')}${B.map((b, i) => b.e - b.s > 55 ? `<text class="at" style="font-size:${b.e - b.s > 110 ? 21 : 15.5}px"><textPath href="#p${i}" startOffset="50%" text-anchor="middle">${b.e - b.s > 110 || b.title.length < 15 ? b.title : b.title.split(' ').slice(0, 2).join(' ')}</textPath></text>` : '').join('')}${Array.from({ length: 68 }, (_, i) => tick(deg(300 + i * 15), 484, i % 4 ? 472 : 462, i % 4 ? 1.6 : 3.4)).join('')}${Array.from({ length: 17 }, (_, i) => lab(deg(300 + i * 60), 432, (i + 4) % 12 + 1)).join('')}</g>
+<g class="s" id="gfocus">${Array.from({ length: 60 }, (_, i) => tick(-i * 6, 484, i % 5 ? 468 : 450, i % 5 ? 2 : 4)).join('')}${Array.from({ length: 12 }, (_, i) => lab(-i * 30, 408, i * 5, 34)).join('')}</g>
+<g class="s" id="gcalls">${Array.from({ length: 100 }, (_, i) => tick(-i * 3.6, 484, i % 10 ? 466 : 448, i % 10 ? 2 : 4)).join('')}${Array.from({ length: 10 }, (_, i) => lab(-i * 36, 404, i * 10 || 100, 36)).join('')}</g>
+<g class="s" id="gweek">${K.week.map((d, i) => `<path d="${arc(404, i * 51.43 - 22, i * 51.43 + 22)}" fill="none" stroke="#0003" stroke-width="26"/><path d="${arc(404, i * 51.43 - 22, i * 51.43 - 22 + 44 * d.p / 100)}" fill="none" stroke="${i === 2 ? '#ff4b12' : '#17181a'}" stroke-width="26"/>${lab(i * 51.43, 444, d.d, 27)}`).join('')}</g>`
+list.innerHTML = ''
+const rot = spring(deg(S.v), 70, 15), lx = spring(0, 30, 9), ly = spring(0, 30, 9), sh = ['day', 'focus', 'calls', 'week'].map((_, i) => spring(+!i, 60, 14)); let drag = null, geo, turns = 0
+const target = () => S.view === 'day' ? deg(S.v) : S.view === 'focus' ? -S.left / 10 : S.view === 'calls' ? -S.calls * 3.6 : S.day * 51.43
+const lay = () => { const W = innerWidth, H = innerHeight, m = W < 821, r = m ? Math.min(W * .63, H * .42) : Math.min(H * .47, W * .31), x = m ? W / 2 : W * .64, y = m ? H * .5 - 8 : H * .5; geo = { x, y, r }; Object.assign($('dial').style, { left: x - r + 'px', top: y - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px' }); const q = r * .715; Object.assign($('well').style, { left: x - q + 'px', top: y - q + 'px', width: 2 * q + 'px', height: 2 * q + 'px' }) }; lay(); addEventListener('resize', lay)
+let lastSel = ''
+K.on(why => {
+  const s = K.sel(); document.querySelectorAll('g.s').forEach(g => g.classList.toggle('on', g.id === 'g' + S.view)); ['day', 'focus', 'calls', 'week'].forEach((v, i) => sh[i].to = +(v === S.view))
+  if (!drag) { const to = target(); if (why === 'view') { rot.x = to - 46; rot.v = 0 } rot.to = to }
+  svg.querySelectorAll('.a').forEach((e, i) => { const b = B[i], c = b === s, x = S.done.has(b.id); e.setAttribute('stroke', c ? '#ff4b12' : x ? '#17181a' : 'rgb(0 0 0/.14)'); });let j = 0; B.forEach((b, i) => { if (b.e - b.s > 55) svg.querySelectorAll('.at')[j++].style.fill = b !== s && S.done.has(b.id) ? '#e9eaea' : '#17181a' })
+  const k = s.id + S.done.size; if (k !== lastSel) { if (lastSel && drag) navigator.vibrate?.(4); lastSel = k; const a = Math.max(0, Math.min(B.length - 6, s.i - 1)); list.innerHTML = B.slice(a, a + 6).map(b => `<button data-pick="${b.id}" class="${b === s ? 'c' : ''}"><span>${clock(b.s)}</span><span>${b.title}</span><i class="${S.done.has(b.id) ? 'x' : ''}"></i></button>`).join('') }
+  dial.setAttribute('aria-valuenow', Math.round(S.v)); dial.setAttribute('aria-valuetext', `${clock(S.v)}, ${s.title}`)
+})
+const ang = e => Math.atan2(e.clientX - geo.x, -(e.clientY - geo.y)) * 180 / Math.PI
+dial.onpointerdown = e => { if (S.view === 'focus' && S.run) return; dial.setPointerCapture(e.pointerId); drag = { a: ang(e), v: 0, t: e.timeStamp, m: 0 }; rot.v = 0 }
+dial.onpointermove = e => { if (!drag) return; const a = ang(e); let d = a - drag.a; d -= Math.round(d / 360) * 360; drag.a = a; drag.m += Math.abs(d); drag.v = .6 * drag.v + .4 * d / Math.max(4, e.timeStamp - drag.t); drag.t = e.timeStamp; if (S.view !== 'day' && S.view !== 'week') return; rot.to -= d; rot.x = rot.to; if (S.view === 'day') act.seek(300 + rot.to / DM) }
+dial.onpointerup = dial.onpointercancel = e => { if (!drag) return; const v = drag.v, m = drag.m; drag = null; if (S.view === 'day') { if (m < 3) act.seek(300 + (rot.x + ang(e)) / DM); else act.seek(300 + (rot.x - v * 160) / DM) } else if (S.view === 'week') { const t = rot.x - v * 120 + (m < 3 ? ang(e) : 0); act.day(((Math.round(t / 51.43) % 7) + 7) % 7); rot.to = Math.round(t / 51.43) * 51.43 } else rot.to = target() }
+dial.onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d && S.view === 'week') act.day((S.day + d + 7) % 7) }
+addEventListener('wheel', e => { if (S.view === 'day') act.seek(S.v + e.deltaY * .12) }, { passive: true })
+K.shade($('c'), `uniform vec3 C;uniform float rot;uniform vec2 L;
+float cyc(float a,float r){return ns(vec2(r*1.5,a*3.))*.6+ns(vec2(r*.45,a*7.))*.4;}
+float aniso(float a,float la){return pow(abs(cos(a-la)),9.)+.55*pow(abs(cos(a-la-1.02)),26.)+.35*pow(abs(cos(a-la+.8)),40.);}
+void main(){vec2 P=PX,p=P-C.xy;float r=length(p),q=r/C.z,a=atan(p.y,p.x),la=L.x*1.5+.6;vec2 n=p/max(r,1.);float ldn=dot(n,normalize(vec2(-.5+L.x*.5,-.8)));
+float g=ns(vec2(P.x*.012,P.y*1.7))*.6+ns(vec2(P.x*.05,P.y*.8))*.4;float band=exp(-pow((P.y/R.y-.28-L.y*.3+.13*sin(P.x/R.x*2.2+L.x))*2.3,2.));vec3 c=vec3(.50,.508,.515)+.30*band+(g-.5)*.10;
+c*=1.-.6*exp(-pow(max(0.,length(P-C.xy-vec2(0,C.z*.07))-C.z*.98)/(C.z*.11),1.4));
+float ed=1./C.z;
+if(q<1.03){float kn=.5+.5*cos((a+rot)*150.);float m=.40+.42*max(0.,ldn)+.34*kn*(.4+.6*max(0.,ldn+.3));c=mix(c,vec3(m)*vec3(.97,.985,1.),smoothstep(1.03+ed,1.03-ed,q));}
+if(q<.99){float b=aniso(a,la);float m=.50+.34*b+(cyc(a+rot,r)-.5)*.17;float be=smoothstep(.972,.99,q);m=mix(m,.5+.5*ldn,be);float bi=smoothstep(.752,.735,q);m=mix(m,.5-.45*ldn,bi);vec3 t=vec3(m)*vec3(1.,1.002,1.008);c=mix(c,t,smoothstep(.99+ed,.99-ed,q));}
+if(q<.735){float s=smoothstep(.735,.69,q);float b=aniso(a,la+.5);float m=.042+.085*b*(.35+.65*q)+(cyc(a,r)-.5)*.022;m*=mix(.25,1.,smoothstep(.735,.60,q+.05*ldn));c=mix(c,vec3(m)*vec3(.95,1.,1.06),smoothstep(.735+ed,.735-ed,q));
+float gl=smoothstep(.02,.0,abs(q-.728))*max(0.,-ldn)*.25;c+=gl;}
+vec2 k=p-vec2(0.,-C.z*.995);float tr=max(abs(k.x)*1.5+k.y*.8-10.,-k.y-11.);c=mix(c,vec3(1.,.27,.05),smoothstep(1.,-1.,tr));
+c+=(h1(P)-.5)*.012;O=vec4(c,1);}`, () => {
+  lx.to = (K.pointer.x / innerWidth - .5) * 2; ly.to = (K.pointer.y / innerHeight - .5) * 2; svg.querySelector('#g' + S.view).style.transform = `rotate(${-rot.x}deg)`
+  return { C: [geo.x, geo.y, geo.r], rot: rot.x * Math.PI / 180, L: [lx.x + rot.x * .004, ly.x] }
+}, { hi: 2, lo: .8 })
+K.start()
+}</script></body></html>

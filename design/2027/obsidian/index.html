@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kairo Obsidian</title>
+<meta name="claude:search" content="A design for a personal productivity app called Kairo, a whole-day dashboard cut from one slab of polished volcanic glass. Studio light and a rainbow mineral sheen slide across the tiles as you move. Tap a tile and it grows while the others rearrange: today, focus timer, a hundred calls and the week, beside the full schedule. Black, glossy, premium. An interactive app concept or prototype, also known as a bento dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:dark;background:#030304;color:#f4f5f6;font:400 16px/1.45 Onest,system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:14px}p{margin:0}
+.t{position:fixed;left:0;top:0;border-radius:26px;overflow:hidden}.t>*{position:absolute;inset:0}
+.lg{padding:clamp(22px,2.6vw,38px);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:.2s}.lg.on{opacity:1;visibility:visible;transition:.45s .3s}
+.sm{text-align:left;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;opacity:0;visibility:hidden;transition:.15s;border-radius:26px}.sm.on{opacity:1;visibility:visible;transition:.4s .3s}.sm b{font-size:clamp(28px,2.7vw,42px);line-height:1.02;letter-spacing:-.045em;font-weight:500}.sm span{color:#c5c9cd}
+h1{font-size:clamp(46px,6.6vw,108px);line-height:.96;letter-spacing:-.06em;font-weight:500;margin:0;text-wrap:balance}h1.n{font-size:clamp(84px,12vw,190px);line-height:.84;font-variant-numeric:tabular-nums}.sub{color:#c5c9cd;font-size:17px}.gap{flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}.btn{min-height:52px;padding:0 26px;border-radius:16px;background:linear-gradient(170deg,#fff,#c9ced3);color:#08090a;font-weight:600;box-shadow:0 1px 0 #fff inset,0 10px 24px #000a;transition:scale .2s}.btn:active{scale:.96}.btn.q{background:#ffffff14;color:#fff;box-shadow:0 1px 0 #ffffff38 inset,0 0 0 1px #ffffff1c inset}.btn.q[aria-pressed=true]{background:#ffffff38}
+.away-only{display:none}.away .away-only{display:block}
+.line{position:relative;height:66px;margin-top:26px}.line i{position:absolute;bottom:20px;border-radius:4px;background:#ffffff2b;transition:.4s}.line i.x{background:#8f979e}.line i.c{background:#fff}.line u{position:absolute;top:0;bottom:12px;width:2px;margin-left:-1px;background:#fff}.line small{position:absolute;bottom:-4px;translate:-50%;font-size:13px;color:#c5c9cd;white-space:nowrap}.line input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+#rail{padding:22px 12px 12px;display:flex;flex-direction:column}#rail h2{font-size:18px;font-weight:600;margin:0 12px 10px;display:flex;justify-content:space-between}#rail h2 span{font-weight:400;color:#c5c9cd;font-size:15px}#list{overflow-y:auto;flex:1;scrollbar-width:none;position:relative}#list button{width:100%;min-height:50px;padding:0 12px;border-radius:13px;display:grid;grid-template-columns:72px 1fr 20px;gap:8px;align-items:center;text-align:left;transition:background .3s}#list span:first-child{font-size:14px;color:#c5c9cd}#list .c{background:#ffffff24;font-weight:600}#list i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px #ffffff66 inset;transition:.4s}#list .x i{background:#fff;box-shadow:none}
+#cells{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(3px,.45vw,7px);margin-top:24px}#cells i{aspect-ratio:1;border-radius:24%;background:#ffffff12;box-shadow:0 1px 0 #ffffff1c inset;transition:background .5s,scale .5s cubic-bezier(.3,2,.5,1);scale:.84}#cells i.x{background:linear-gradient(145deg,#fff,#a8b0b8);scale:1}
+#days{display:flex;gap:clamp(6px,1vw,16px);flex:1;min-height:90px;margin-top:24px}#days button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0;gap:8px;color:#c5c9cd}#days i{display:block;border-radius:12px;background:#ffffff26;box-shadow:0 1px 0 #ffffff44 inset;transition:height .9s cubic-bezier(.2,1.2,.3,1),background .4s}#days [aria-pressed=true]{color:#fff;font-weight:600}#days [aria-pressed=true] i{background:linear-gradient(160deg,#fff,#a8b0b8)}
+@media(max-width:820px){.t,.sm{border-radius:22px}.sm{padding:14px}.sm b{font-size:23px}.sm span{font-size:13px;line-height:1.25}h1{font-size:46px}h1.n{font-size:92px}.btn{padding:0 21px}.lg{padding:22px}#cells{grid-template-columns:repeat(10,minmax(0,1fr));max-width:calc(100vh - 620px);min-width:150px}#rail{padding-top:16px}}
+@media(max-width:820px){.row{gap:7px}.btn{padding:0 17px}.sm{padding:12px}.sm b{font-size:20px}}@media(max-width:820px) and (max-height:740px){h1.n{font-size:60px}#cells{max-width:170px;margin-top:10px;gap:2px}.row{margin-top:14px}.lg{padding:18px}#days{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="t"><button class="sm" data-go="day"><span data-t="when"></span><b data-t="title"></b></button><div class="lg" data-view="day"><p class="sub"><span data-t="range"></span>, <span data-t="when"></span></p><div class="gap"></div><h1 data-t="title"></h1><p class="sub" style="margin-top:12px" data-t="desc"></p><div class="row"><button class="btn" data-act="done" data-t="donelabel"></button><button class="btn q" data-act="focus">Focus</button><button class="btn q away-only" data-act="now">Now</button></div><div class="line" id="line"></div></div></div>
+<div class="t"><button class="sm" data-go="focus"><span>Focus</span><b data-t="timer"></b></button><div class="lg" data-view="focus"><p class="sub">Focus. The light around the edge is the time you have left.</p><div class="gap"></div><h1 class="n" data-t="timer"></h1><div class="row"><button class="btn" data-act="play" data-t="play"></button><button class="btn q" data-len="25">25</button><button class="btn q" data-len="45">45</button><button class="btn q" data-len="60">60</button></div></div></div>
+<div class="t"><button class="sm" data-go="calls"><span>Calls of 100</span><b data-t="calls"></b></button><div class="lg" data-view="calls"><p class="sub">Of 100 calls, <span data-t="callsleft"></span></p><div id="cells" aria-hidden="true"></div><div class="gap"></div><h1 class="n" data-t="calls"></h1><div class="row"><button class="btn" data-act="plus">Log a call</button><button class="btn q" data-act="minus">Undo</button></div></div></div>
+<div class="t"><button class="sm" data-go="week"><span>Week average</span><b data-t="avg"></b></button><div class="lg" data-view="week"><p class="sub"><span data-t="weekday"></span>. <span data-t="wcalls"></span>. Sample week.</p><h1 class="n" style="margin-top:18px" data-t="pct"></h1><div id="days"></div></div></div>
+<div class="t"><div id="rail"><h2>Today <span data-t="count"></span></h2><div id="list"></div></div></div>
+<script src="core.js"></script><script>{
+const { B, S, act, clock, spring } = K, $ = i => document.getElementById(i), pc = m => (m - 300) / 10.05, tiles = [...document.querySelectorAll('.t')], views = ['day', 'focus', 'calls', 'week']
+$('line').innerHTML = B.map(b => `<i style="left:${pc(b.s)}%;width:calc(${pc(b.e) - pc(b.s)}% - 2px);height:${6 + b.w * 3}px"></i>`).join('') + [6, 12, 18].map(h => `<small style="left:${pc(h * 60)}%">${clock(h * 60).replace(':00', '')}</small>`).join('') + '<u id="mk"></u><input id="scrub" type="range" min="300" max="1304" aria-label="Time of day">'
+$('list').innerHTML = B.map(b => `<button data-pick="${b.id}"><span>${clock(b.s)}</span><span>${b.title}</span><i></i></button>`).join(''); $('cells').innerHTML = '<i></i>'.repeat(100); $('days').innerHTML = K.week.map((d, i) => `<button data-day="${i}"><i></i>${d.d}</button>`).join('')
+const scrub = $('scrub'); scrub.oninput = () => act.seek(+scrub.value)
+const sp = tiles.map(() => [0, 1, 2, 3].map(() => spring(0, 95, 15.5))), left = spring(1, 40, 12), lx = spring(0, 22, 8), ly = spring(0, 22, 8), glow = spring(0, 30, 10); let pulse = [0, 0, 9], ready = false, cs = -1
+const lay = () => { const W = innerWidth, H = innerHeight, m = W < 821, g = m ? 8 : 12, p = m ? 10 : 16, big = views.indexOf(S.view), r = []; if (m) { const sh = 92, rl = H < 740 ? H * .2 : H * .27, bh = H - 2 * p - sh - rl - 2 * g, sw = (W - 2 * p - 2 * g) / 3; let k = 0; views.forEach((_, i) => r[i] = i === big ? [p, p, W - 2 * p, bh] : [p + (k++) * (sw + g), p + bh + g, sw, sh]); r[4] = [p, H - p - rl, W - 2 * p, rl] } else { const rw = Math.min(330, W * .29), x0 = p + rw + g, w = W - x0 - p, sh = Math.max(128, H * .2), sw = (w - 2 * g) / 3; let k = 0; views.forEach((_, i) => r[i] = i === big ? [x0, p, w, H - 2 * p - sh - g] : [x0 + (k++) * (sw + g), H - p - sh, sw, sh]); r[4] = [p, p, rw, H - 2 * p] } r.forEach((q, i) => q.forEach((v, j) => ready ? sp[i][j].to = v : sp[i][j].jump(v))); ready = true }
+addEventListener('resize', lay)
+K.on(why => {
+  const s = K.sel(); lay(); tiles.slice(0, 4).forEach((t, i) => { const on = views[i] === S.view, b = t.firstElementChild; b.classList.toggle('on', !on); b.inert = on; t.style.zIndex = on ? 2 : 1 })
+  $('line').querySelectorAll('i').forEach((e, i) => e.className = B[i] === s ? 'c' : S.done.has(B[i].id) ? 'x' : ''); $('mk').style.left = pc(S.v) + '%'; scrub.value = S.v; scrub.setAttribute('aria-valuetext', `${clock(S.v)}, ${s.title}`)
+  ;[...$('list').children].forEach((e, i) => e.className = (B[i] === s ? 'c ' : '') + (S.done.has(B[i].id) ? 'x' : '')); if (cs !== s.i) { const l = $('list'), e = l.children[s.i]; l.scrollTo({ top: e.offsetTop - l.clientHeight / 2 + 25, behavior: cs < 0 || K.still ? 'instant' : 'smooth' }); cs = s.i }
+  ;[...$('cells').children].forEach((e, i) => e.className = i < S.calls ? 'x' : ''); [...$('days').children].forEach((e, i) => { e.setAttribute('aria-pressed', i === S.day); e.firstChild.style.height = (S.view === 'week' ? K.week[i].p * .82 : 6) + '%' })
+  left.to = S.left / (S.len * 60); glow.to = S.run || S.view === 'focus' ? 1 : .35; if (why === 'done' || why === 'call' || why === 'view') pulse = [K.pointer.x, K.pointer.y, 0]
+})
+K.shade($('c'), `uniform vec4 B[5];uniform vec2 L;uniform vec3 pulse;uniform float left,glow,rad;
+float sd(vec2 p,vec4 b){vec2 q=abs(p-b.xy-b.zw*.5)-b.zw*.5+rad;return length(max(q,0.))+min(max(q.x,q.y),0.)-rad;}
+float box(vec2 p,vec2 c,vec2 s,float e){vec2 d=abs(p-c)-s;return 1.-smoothstep(-e,e,max(d.x,d.y));}
+vec3 film(float t){t=fract(t)*4.;vec3 a=vec3(.05,.38,.62),b=vec3(.16,.72,.78),c=vec3(1.,.72,.50),d=vec3(.86,.26,.42);vec3 k=t<1.?mix(a,b,smoothstep(0.,1.,t)):t<2.?mix(b,c,smoothstep(0.,1.,t-1.)):t<3.?mix(c,d,smoothstep(0.,1.,t-2.)):mix(d,a,smoothstep(0.,1.,t-3.));return k;}
+float vein(vec2 u){vec2 q=mat2(.82,.57,-.57,.82)*u;q.y+=.16*sin(q.x*2.3+T*.05)+.07*sin(q.x*5.1+q.y*2.+1.7)+.05*ns(q*3.);return q.y+.06*sin(q.x*1.1-T*.04);}
+void main(){vec2 p=PX,u=p/min(R.x,R.y);float d=1e5;int id=0;for(int i=0;i<5;i++){float k=sd(p,B[i]);if(k<d){d=k;id=i;}}
+vec3 c=vec3(.006,.0065,.008)+vec3(.03,.033,.038)*exp(-max(d,0.)*.35)*max(0.,1.-p.y/R.y);
+if(d<1.){vec4 b=B[id];vec2 g=normalize(vec2(sd(p+vec2(1,0),b)-sd(p-vec2(1,0),b),sd(p+vec2(0,1),b)-sd(p-vec2(0,1),b))+1e-5);
+float be=smoothstep(-13.,0.,d);vec2 rip=vec2(ns(u*3.1+float(id)*7.)-.5,ns(u*3.1+20.+float(id)*7.)-.5)*.10;
+float pr=length(p-pulse.xy),f=pr-pulse.z*1100.;rip+=(p-pulse.xy)/max(pr,1.)*sin(f*.03)*exp(-f*f/16000.)*exp(-pulse.z*1.5)*.34;
+vec2 n=rip+g*be*be*1.15;vec2 r=u*vec2(.55,.62)+n*1.6+L*vec2(.42,.3)+vec2(float(id)*.07,0.);
+mat2 ro=mat2(.86,.5,-.5,.86);vec2 e=ro*(r-vec2(.62,.18));
+float l=box(e,vec2(.0,-.12),vec2(.16,.62),.035)*.9+box(e,vec2(.34,.1),vec2(.035,.7),.02)*.7+.35*box(e,vec2(-.85,.1),vec2(.22,.5),.16);
+float v=vein(u+float(id)*1.7+L*.03);float gr=.5+.5*sin(v*150.+2.*ns(u*vec2(5.,2.)));float band=.55+.45*sin(v*9.+1.);band=band*band*(.72+.28*gr);
+vec3 fm=film(v*1.15+r.x*.5+L.x*.22-L.y*.16+.1);float sp=pow(.5+.5*cos((r.x*1.3+r.y*1.9+v*1.6)*3.1),3.);
+c=vec3(.011,.012,.015)+vec3(.012)*band;c+=l*(vec3(.085,.09,.098)+fm*.13*band);c+=fm*fm*sp*band*.34*smoothstep(-.1,.75,(p.x-b.x)/b.z*.75+(1.-(p.y-b.y)/b.w)*.35);
+float li=max(0.,dot(g,normalize(vec2(-.35+L.x*.6,-.9))));c+=be*be*(.05+.75*li*li)*mix(vec3(1.),fm*1.5,.45);c+=smoothstep(2.2,.2,abs(d+1.2))*(.08+.5*li);
+if(id==1){vec2 q=(p-b.xy-b.zw*.5);float pa;vec2 h=b.zw*.5;float per=2.*(b.z+b.w);if(abs(q.x)/h.x<abs(q.y)/h.y)pa=q.y<0.?q.x:b.z+b.w-q.x;else pa=q.x>0.?h.x+h.y+q.y:b.z*1.5+b.w+h.y-q.y;pa=fract(pa/per);float on=smoothstep(.002,-.002,pa-left);float tube=exp(-pow((d+7.)/2.,2.));vec3 hot=mix(vec3(1.),film(pa*1.2+T*.05)*1.25,.55);c+=glow*(on*(tube*1.3+.30*exp(-abs(d+7.)*.075)*hot)*hot+tube*.06);}
+c*=smoothstep(1.,-.5,d);c+=(h1(p*1.7)-.5)*.010;}
+O=vec4(pow(max(c,0.),vec3(.78)),1);}`, (dt, t) => {
+  pulse[2] += dt; lx.to = (K.pointer.x / innerWidth - .5) * 2 + .18 * Math.sin(t * .23); ly.to = (K.pointer.y / innerHeight - .5) * 2 + .15 * Math.cos(t * .19); const a = []
+  tiles.forEach((e, i) => { const [x, y, w, h] = sp[i].map(s => s.x); a.push(x, y, w, h); e.style.transform = `translate(${x}px,${y}px)`; e.style.width = w + 'px'; e.style.height = h + 'px' })
+  return { 'B[0]': { s: 4, a }, L: [lx.x, ly.x], pulse, left: left.x, glow: glow.x, rad: innerWidth < 821 ? 22 : 26 }
+}, { hi: 1.5, lo: .6 })
+K.start()
+}</script></body></html>

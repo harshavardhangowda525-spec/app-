@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kairo Daylight</title>
+<meta name="claude:search" content="A design for a personal productivity app called Kairo, set on a plaster wall lit by a real-looking window. Drag through the day and the sunlight travels across the wall. The light itself becomes the data: a round beam for the focus timer, a hundred window panes for a hundred calls and seven slits for the week. Light, calm, architectural. An interactive app concept or prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden}
+body{--ink:#14201d;--paper:#f3f2ee;--blue:#1d3fd1;--sx:14px;--sy:18px;--sh:rgb(30 36 52/.34);color-scheme:light;background:#cfccc6;color:var(--ink);font:500 16px/1.45 "Hanken Grotesk",system-ui,sans-serif;transition:color 1.2s}
+body.night{--ink:#f1eee8;--sh:rgb(0 0 0/.55)}
+canvas{position:fixed;inset:0;width:100%;height:100%}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+header{position:fixed;z-index:3;inset:0 0 auto;padding:22px max(5vw,20px);display:flex;gap:28px;align-items:center}
+header b{font-weight:600;font-size:20px;letter-spacing:-.02em;margin-right:auto}header button{height:44px;padding:0;opacity:.62;position:relative}header button[aria-current]{opacity:1;font-weight:600}
+header button::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:2px;background:currentColor;scale:0 1;transition:scale .5s cubic-bezier(.2,.8,.2,1)}header button[aria-current]::after{scale:1 1}
+section{position:fixed;inset:90px max(5vw,20px) 190px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}section.on{opacity:1;visibility:visible;transition-delay:.18s}
+h1{font-size:clamp(50px,9.4vw,148px);line-height:.94;letter-spacing:-.055em;font-weight:500;margin:0;max-width:8.4em;text-wrap:balance;text-shadow:calc(var(--sx)*.22) calc(var(--sy)*.22) 5px rgb(40 44 60/.16)}
+.day{display:flex;flex-direction:column;justify-content:flex-end}.day p{margin:0 0 18px;font-size:clamp(17px,1.5vw,21px)}.day .d{margin:22px 0 0;opacity:.75}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{min-height:50px;padding:0 24px;border-radius:5px;background:var(--paper);color:#14201d;font-weight:600;box-shadow:var(--sx) var(--sy) 20px var(--sh),0 1px 0 #fff inset;transition:translate .25s,box-shadow .25s,background .3s}.btn:active{translate:2px 3px;box-shadow:3px 4px 5px var(--sh)}.btn.p{background:var(--blue);color:#fff;box-shadow:var(--sx) var(--sy) 20px var(--sh),0 1px 0 rgb(255 255 255/.35) inset}
+.away-only{display:none}.away .away-only{display:block}
+.hung{position:absolute;right:0;top:0;width:250px;display:grid;gap:26px}
+.hung button{background:linear-gradient(150deg,#fbfaf7,#e6e3dc);color:#14201d;text-align:left;padding:18px 18px 20px;border-radius:3px;box-shadow:var(--sx) var(--sy) 22px var(--sh),0 1px 0 #fff inset;transition:translate .5s,rotate .5s;animation:hang .8s cubic-bezier(.2,.9,.2,1) backwards}.hung button:nth-child(2){margin-left:38px;animation-delay:.07s}.hung button:nth-child(3){margin-left:12px;animation-delay:.14s}.hung button:hover{translate:-3px -4px}
+.hung b{display:block;font-weight:600;font-size:18px;line-height:1.2;margin-top:3px}.hung span{font-size:14px;opacity:.7}@keyframes hang{from{opacity:0;transform:translateY(-22px) rotate(-3deg)}}
+.sill{position:fixed;z-index:2;inset:auto 0 0;height:150px;padding:0 max(5vw,20px)}
+.sill::before{content:"";position:absolute;inset:78px 0 0;background:linear-gradient(#efece6 0 3px,#cbc7bf 3px 15px,#a9a59d 16px,#bdb9b1 70%);transition:filter 1.2s;box-shadow:0 -1px 0 #fff8}.night .sill::before{filter:brightness(.34)}
+.bricks{position:absolute;left:max(5vw,20px);right:max(5vw,20px);bottom:70px;height:70px}.bricks i{position:absolute;bottom:0;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#fbfaf7,#dcd8d0);box-shadow:calc(var(--sx)*.7) 2px 9px var(--sh);transition:background .6s,height .7s cubic-bezier(.3,1.5,.5,1)}.bricks i.x{background:linear-gradient(90deg,#33423e,#14201d)}.bricks i.c{background:linear-gradient(90deg,#4564ec,#1d3fd1)}
+.sun{position:absolute;bottom:58px;width:2px;height:96px;margin-left:-1px;background:var(--ink);pointer-events:none;transition:background 1.2s}.sun::before{content:"";position:absolute;left:-13px;bottom:-16px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d5cc 70%);box-shadow:5px 7px 9px rgb(0 0 0/.35)}
+.sill input{position:absolute;left:calc(max(5vw,20px) - 14px);width:calc(100% - 2*max(5vw,20px) + 28px);bottom:36px;height:110px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+.hours{position:absolute;left:max(5vw,20px);right:max(5vw,20px);bottom:12px;height:20px;font-size:14px;color:#2b322f}.night .hours{color:#b9b5ac}.hours span{position:absolute;white-space:nowrap;translate:-50% 0}
+.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5vw;align-items:center}.data h1{font-size:clamp(64px,13vw,200px)}.data p{margin:12px 0 0;font-size:18px}
+.area{justify-self:center;position:relative;width:min(100%,calc(100vh - 320px),560px);aspect-ratio:1}.area.w{width:100%;max-width:640px;aspect-ratio:auto;height:min(100%,420px)}
+.area button{position:absolute;inset:0;width:100%}.days{position:absolute;inset:0;display:flex}.days button{position:static;flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;translate:0 34px}.days button[aria-pressed=true]{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+[data-len]{height:44px;padding:0 16px;opacity:.6}[data-len][aria-pressed=true]{opacity:1;font-weight:600;text-decoration:underline;text-underline-offset:6px}
+.nogl{background:linear-gradient(115deg,#bdbab4 30%,#f3f0e9 30% 48%,#bdbab4 48%)}
+@media(max-width:820px){[data-len]{padding:0 8px}header{gap:18px;padding-top:12px;flex-wrap:wrap}header b{width:100%;margin-bottom:-12px}section{inset:112px 20px 168px}.hung{display:none}.data{grid-template-columns:minmax(0,1fr);gap:20px;align-content:space-between;justify-items:start}.data h1{font-size:76px}.area{order:-1;width:min(100%,calc(100vh - 560px),330px)}.area.w{height:calc(100vh - 620px);min-height:190px;margin-bottom:28px}}
+@media(max-width:820px) and (max-height:740px){.data{gap:10px}.data h1{font-size:60px}.data p{font-size:16px;margin-top:6px}.data p+p{display:none}.row{margin-top:14px;gap:6px}.btn{padding:0 18px}.area{width:min(100%,calc(100vh - 470px))}.area.w{height:170px;min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><b>Kairo</b><button data-go="day">Day</button><button data-go="focus">Focus</button><button data-go="calls">Calls</button><button data-go="week">Week</button></header>
+<section class="day" data-view="day"><p><span data-t="range"></span>, <span data-t="when"></span></p><h1 data-t="title"></h1><p class="d" data-t="desc"></p>
+<div class="row"><button class="btn p" data-act="done" data-t="donelabel"></button><button class="btn" data-act="focus">Focus</button><button class="btn away-only" data-act="now">Back to now</button></div><div class="hung" id="hung"></div></section>
+<section class="data" data-view="focus"><div><h1 data-t="timer"></h1><p>The light closes in as the time runs out.</p><div class="row"><button class="btn p" data-act="play" data-t="play"></button><button data-len="25">25 min</button><button data-len="45">45 min</button><button data-len="60">60 min</button></div></div><div class="area" id="aF"></div></section>
+<section class="data" data-view="calls"><div><h1 data-t="calls"></h1><p>of 100 calls, <span data-t="callsleft"></span>. Every call opens a pane.</p><div class="row"><button class="btn p" data-act="plus">Log a call</button><button class="btn" data-act="minus">Undo</button></div></div><div class="area" id="aC"><button data-act="plus" aria-label="Log a call"></button></div></section>
+<section class="data" data-view="week"><div><h1 data-t="pct"></h1><p><span data-t="weekday"></span>. <span data-t="wcalls"></span>.</p><p>Sample week, <span data-t="avg"></span> on average.</p></div><div class="area w" id="aW"><div class="days" id="days"></div></div></section>
+<div class="sill"><div class="bricks" id="bricks"></div><div class="sun" id="sun"></div><div class="hours" id="hours"></div><input id="scrub" type="range" min="300" max="1304" aria-label="Time of day"></div>
+<script src="core.js"></script><script>{
+const { B, S, act, clock, spring } = K, $ = i => document.getElementById(i), pc = m => (m - 300) / 10.05
+bricks.innerHTML = B.map(b => `<i style="left:${pc(b.s)}%;width:calc(${pc(b.e) - pc(b.s)}% - 2px)"></i>`).join('')
+hours.innerHTML = [6, 9, 12, 15, 18, 21].map(h => `<span style="left:${pc(h * 60)}%">${clock(h * 60).replace(':00', '')}</span>`).join('')
+days.innerHTML = K.week.map((d, i) => `<button data-day="${i}">${d.d}</button>`).join('')
+scrub.oninput = () => act.seek(+scrub.value)
+const t = spring(S.v, 60, 15), w = ['day', 'focus', 'calls', 'week'].map((v, i) => spring(i ? 0 : 1, 40, 12)), calls = spring(S.calls, 90, 14), left = spring(1, 60, 14), wk = K.week.map(() => spring(0, 45, 10)); let hung0 = ''
+K.on(() => {
+  const s = K.sel(); t.to = S.v; scrub.value = S.v; scrub.setAttribute('aria-valuetext', `${clock(S.v)}, ${s.title}`)
+  ;[...bricks.children].forEach((e, i) => { const b = B[i]; e.className = b === s ? 'c' : S.done.has(b.id) ? 'x' : ''; e.style.height = (b === s ? 66 : 12 + b.w * 4) + 'px' })
+  ;[...days.children].forEach((e, i) => e.setAttribute('aria-pressed', i === S.day))
+  const n = B.slice(s.i + 1, s.i + 4), h = n.map(b => b.id).join(); if (h !== hung0) { hung0 = h; $('hung').innerHTML = n.map(b => `<button data-pick="${b.id}"><span>${clock(b.s)}</span><b>${b.title}</b></button>`).join('') }
+  ;['day', 'focus', 'calls', 'week'].forEach((v, i) => w[i].to = +(S.view === v)); calls.to = S.calls; left.to = S.left / (S.len * 60); wk.forEach((x, i) => x.to = S.view === 'week' ? K.week[i].p / 100 : 0)
+})
+K.shade($('c'), `uniform float sun,night,calls,left,sel;uniform vec4 W,A;uniform float wk[7];
+float bx(vec2 p,vec2 b,float s){vec2 d=abs(p)-b;return 1.-smoothstep(-s,s,length(max(d,0.))+min(max(d.x,d.y),0.));}
+float leaf(vec2 p,float s){float m=0.;vec2 g=floor(p);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(x,y),c=g+o;float r=h1(c),r2=h1(c+7.7);if(r<.36)continue;vec2 q=p-c-.5-.38*(vec2(r,r2)-.5)*2.;float a=r2*6.3+.16*sin(T*.7+r*9.)+.07*sin(T*1.9+r2*20.);q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;float l=.5+.22*r;float k=abs(q.y)-.17*(1.-pow(abs(q.x)/l,1.7));k=max(k,abs(q.x)-l);m=max(m,1.-smoothstep(-s,s,k));}return m;}
+void main(){vec2 P=PX,u=(P-.5*R)/R.y;float asp=R.x/R.y;
+float e=1.2;vec2 pp=P*.02;float n0=fb(pp*1.)+.35*ns(P*.35)+.2*ns(P*.9);vec2 gr=vec2(fb(pp+vec2(.03,0))+.35*ns((P+vec2(e,0))*.35)-n0+.2*ns((P+vec2(e,0))*.9),fb(pp+vec2(0,.03))+.35*ns((P+vec2(0,e))*.35)+.2*ns((P+vec2(0,e))*.9)-n0);
+vec2 ld=normalize(vec2(sun,.75));float bump=dot(gr,ld);
+float low=abs(sun),pen=.006+.02*low;
+vec2 q=u;q.x+=u.y*sun*.85;q.x-=-sun*asp*.34+.06;q.y+=.1-.13*low;float M=0.;vec2 cell=vec2(.235,.37);for(int y=0;y<2;y++)for(int x=0;x<3;x++){vec2 c=(vec2(x,y)-vec2(1.,.5))*cell;M=max(M,bx(q-c,cell*.5-.011,pen));}
+vec2 lp=u*mat2(.9,.3,-.3,.9);lp.x+=sun*.5;float L=leaf(lp*4.6+vec2(3.,1.),.07)*.85;L=max(L,leaf(lp*7.5+vec2(9.,4.),.13)*.55);float fa=smoothstep(.75,-.15,length(u-vec2(asp*.28-sun*.25,-.28)));M*=1.-L*fa*.9;
+vec2 a=(P-A.xy)/A.zw;float D=0.;
+vec2 f=(a-.5)*2.;float fr=length(f),rr=.2+.72*left;D+=W.y*(1.-smoothstep(rr-.03,rr+.03,fr))*(.9+.1*ns(vec2(atan(f.y,f.x)*3.,T*.3)));
+vec2 g=a*10.,gi=floor(g),gf=fract(g)-.5;if(min(a.x,a.y)>0.&&max(a.x,a.y)<1.){float id=gi.y*10.+gi.x,on=clamp(calls-id,0.,1.);D+=W.z*mix(.1,1.,on)*bx(gf,vec2(.41)*mix(.86,1.,on),.05);
+float ci=floor(a.x*7.),cx=fract(a.x*7.)-.5,hh=wk[int(clamp(ci,0.,6.))];D+=W.w*bx(vec2(cx*A.z/7.,(a.y-(1.-hh*.5))*A.w),vec2(A.z/7.*.33,hh*.5*A.w),2.5)*(ci==sel?1.:.62);}
+float lit=M*W.x+D;
+vec3 warm=mix(vec3(1.,.985,.95),vec3(1.,.82,.62),smoothstep(.35,1.,low)),wall=vec3(.83,.815,.79);wall*=.95+.1*fb(u*2.3);
+vec3 day=wall*(vec3(.90,.925,.965)*(.93+.42*bump)*(1.-.10*length(u))+warm*lit*(.30+.85*bump));
+vec3 moon=vec3(.62,.72,1.),ng=wall*(vec3(.135,.15,.2)*(1.+bump)+vec3(1.,.72,.42)*.42*exp(-3.2*length(u-vec2(asp*.34,.38)))*(1.+2.*bump)+moon*M*W.x*.1+vec3(1.,.9,.75)*D*(.72+bump));
+vec3 c=mix(day,ng,night);c+=(h1(P+fract(T))-.5)*.014;O=vec4(c,1);}`, () => {
+  const s = (t.x - 790) / 490, night = Math.max(0, Math.min(1, (t.x - 1095) / 90)) + Math.max(0, Math.min(1, (330 - t.x) / 30)) * .6
+  const d = document.body, el = S.view === 'focus' ? 'aF' : S.view === 'calls' ? 'aC' : 'aW', r = $(el).getBoundingClientRect()
+  d.style.setProperty('--sx', -s * -26 + 'px'); d.style.setProperty('--sy', 12 + 10 * (1 - Math.abs(s)) + 'px'); d.classList.toggle('night', night > .45); sun.style.left = `calc(max(5vw,20px) + (100% - 2*max(5vw,20px))*${pc(t.x) / 100})`
+  return { sun: s, night: Math.min(1, night), calls: calls.x, left: left.x, sel: S.day, W: w.map(x => Math.max(0, x.x)), A: [r.x, r.y, r.width, r.height], 'wk[0]': { s: 1, a: wk.map(x => x.x) } }
+})
+K.start()
+}</script></body></html>
